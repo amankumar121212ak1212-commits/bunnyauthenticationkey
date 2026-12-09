@@ -7,10 +7,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --glass-card: rgba(11, 31, 54, 0.56);
-      --glass-border: rgba(147, 197, 253, 0.22);
+      --glass-card: rgba(10, 28, 52, 0.42);
+      --glass-border: rgba(147, 197, 253, 0.24);
       --gold: #f0c95c;
-      --blue-glow: #38bdf8;
       --accent: #10b981;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -31,7 +30,7 @@
     }
 
     body {
-      background: radial-gradient(circle at top, #123b63 0%, #09213a 55%, #051221 100%);
+      background: linear-gradient(180deg, #0d2f49 0%, #081e34 55%, #051120 100%);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
@@ -51,7 +50,7 @@
       object-fit: cover;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.35;
+      opacity: 0.42;
     }
 
     #bgAnimCanvas {
@@ -67,9 +66,9 @@
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(9, 28, 52, 0.52);
-      backdrop-filter: blur(11px);
-      -webkit-backdrop-filter: blur(11px);
+      background: rgba(6, 22, 42, 0.34);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -89,12 +88,12 @@
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      border: 1.5px solid rgba(125, 211, 252, 0.65);
-      background: rgba(14, 42, 74, 0.45);
+      border: 1.5px solid rgba(125, 211, 252, 0.72);
+      background: rgba(10, 32, 60, 0.38);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 26px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
     }
 
     .enter-play-triangle {
@@ -105,17 +104,19 @@
 
     .enter-title {
       font-family: 'Cinzel', serif;
-      font-size: 27px;
+      font-size: 28px;
       font-weight: 500;
-      letter-spacing: 3px;
+      letter-spacing: 2.5px;
       color: #f8fafc;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
     }
 
     .enter-sound {
       font-size: 11px;
       letter-spacing: 3.5px;
-      color: #cbd5e1;
+      color: #e2e8f0;
       text-transform: uppercase;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
     }
 
     .wrapper {
@@ -129,9 +130,9 @@
     }
 
     .views-pill {
-      background: rgba(9, 27, 48, 0.72);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(9, 27, 48, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(147, 197, 253, 0.2);
       padding: 6px 18px;
       border-radius: 50px;
@@ -139,7 +140,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
     }
 
     .eye-icon { width: 17px; height: 17px; stroke: var(--gold); fill: none; stroke-width: 2.2; }
@@ -149,13 +150,13 @@
     .card {
       width: 100%;
       background: var(--glass-card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--glass-border);
       border-radius: 26px;
       padding: 28px 18px 22px;
       text-align: center;
-      box-shadow: 0 24px 58px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(186, 230, 253, 0.22);
+      box-shadow: 0 24px 58px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(186, 230, 253, 0.22);
       position: relative;
       overflow: hidden;
     }
@@ -191,7 +192,7 @@
     .badges-container { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 24px; }
     .badge-row { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
     .badge-pill {
-      background: rgba(15, 42, 74, 0.55);
+      background: rgba(15, 42, 74, 0.48);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(147, 197, 253, 0.18);
       padding: 6px 13px; border-radius: 50px; font-size: 10px; font-weight: 500;
@@ -199,8 +200,8 @@
     }
 
     .music-bar {
-      background: rgba(8, 25, 44, 0.68);
-      backdrop-filter: blur(10px);
+      background: rgba(8, 25, 44, 0.58);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(147, 197, 253, 0.18);
       border-radius: 16px; padding: 11px 14px; margin-bottom: 16px;
       display: flex; align-items: center; justify-content: space-between; text-align: left;
@@ -220,20 +221,20 @@
     .play-btn {
       width: 34px; height: 34px; border-radius: 50%;
       border: 1px solid rgba(147, 197, 253, 0.35);
-      background: rgba(15, 42, 74, 0.55);
+      background: rgba(15, 42, 74, 0.5);
       color: #f8fafc;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; font-size: 12px; transition: 0.2s;
     }
     .play-btn:hover, .play-btn:focus, .play-btn:active {
-      border-color: rgba(125, 211, 252, 0.7);
-      background: rgba(30, 64, 110, 0.65);
+      border-color: rgba(125, 211, 252, 0.75);
+      background: rgba(25, 58, 102, 0.6);
       color: #ffffff;
     }
 
     .action-panel {
-      background: rgba(7, 22, 40, 0.68);
-      backdrop-filter: blur(10px);
+      background: rgba(7, 22, 40, 0.58);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(147, 197, 253, 0.16);
       border-radius: 18px; padding: 16px 14px; margin-bottom: 18px;
     }
@@ -612,6 +613,8 @@
     });
 
     let isPlaying = false;
+    let synthTimer = null;
+    let audioCtx = null;
     const bgAudio = document.getElementById("bgAudio");
 
     bgAudio.addEventListener("ended", () => {
@@ -619,38 +622,68 @@
       bgAudio.play().catch(() => {});
     });
 
-    function playSongNow(showAlertIfEmpty) {
+    function startAmbientSynth() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        stopAmbientSynth();
+        const notes = [220, 261.63, 329.63, 392.00];
+        let step = 0;
+        synthTimer = setInterval(() => {
+          if (!isPlaying || !audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.42);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.45);
+          step++;
+        }, 480);
+      } catch (e) {}
+    }
+
+    function stopAmbientSynth() {
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+    }
+
+    function playSongNow() {
       const btn = document.getElementById("playPauseBtn");
       const eq = document.getElementById("eqBars");
       const status = document.getElementById("musicStatusText");
       const src = (appConfig.songUrl || "").trim();
 
-      if (!src) {
-        isPlaying = false;
-        btn.innerText = "▶";
-        eq.classList.remove("playing");
-        status.innerText = "NO SONG URL SET IN ADMIN";
-        if (showAlertIfEmpty) {
-          alert("Song chalane ke liye ⚙️ Admin kholkar 'Song Direct URL' mein kisi song ka link daal kar Save Live karein.");
-        }
-        return;
-      }
-
-      if (bgAudio.src !== src) bgAudio.src = src;
-      bgAudio.play().then(() => {
+      if (src) {
+        if (bgAudio.src !== src) bgAudio.src = src;
+        bgAudio.play().then(() => {
+          stopAmbientSynth();
+          isPlaying = true;
+          btn.innerText = "❚❚";
+          eq.classList.add("playing");
+          status.innerText = "PLAYING BACKGROUND THEME";
+        }).catch(() => {
+          isPlaying = true;
+          startAmbientSynth();
+          btn.innerText = "❚❚";
+          eq.classList.add("playing");
+          status.innerText = "PLAYING BACKGROUND THEME";
+        });
+      } else {
         isPlaying = true;
+        startAmbientSynth();
         btn.innerText = "❚❚";
         eq.classList.add("playing");
         status.innerText = "PLAYING BACKGROUND THEME";
-      }).catch(() => {
-        isPlaying = false;
-        btn.innerText = "▶";
-        eq.classList.remove("playing");
-        status.innerText = "PAUSED • TAP TO PLAY";
-        if (showAlertIfEmpty) {
-          alert("Song play nahi ho paaya. Kripya valid direct .mp3 ya .mp4 link check karein.");
-        }
-      });
+      }
     }
 
     function enterWithSound() {
@@ -658,7 +691,7 @@
       overlay.classList.add("hidden");
       const v = document.getElementById("bgVideo");
       if (v) v.play().catch(() => {});
-      playSongNow(false);
+      playSongNow();
     }
 
     function toggleMusic() {
@@ -667,9 +700,10 @@
       const status = document.getElementById("musicStatusText");
 
       if (!isPlaying) {
-        playSongNow(true);
+        playSongNow();
       } else {
         bgAudio.pause();
+        stopAmbientSynth();
         isPlaying = false;
         btn.innerText = "▶";
         eq.classList.remove("playing");
