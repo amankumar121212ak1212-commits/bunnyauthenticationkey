@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUNNY AUTHENTICATION — Verification</title>
+  <title>BUNNY AUTHENTICATION — Secure Key Access</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --glass-card: rgba(10, 26, 44, 0.56);
-      --glass-box: rgba(7, 20, 34, 0.68);
-      --border: rgba(255, 255, 255, 0.15);
+      --glass-card: rgba(10, 26, 44, 0.46);
+      --glass-border: rgba(255, 255, 255, 0.16);
       --gold: #f0c95c;
-      --emerald: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --accent: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
     * {
@@ -21,18 +20,24 @@
       padding: 0;
       box-sizing: border-box;
       font-family: 'Poppins', sans-serif;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
       outline: none;
     }
 
     body {
       background: linear-gradient(180deg, #0d2f46 0%, #081e30 55%, #05111d 100%);
-      color: var(--text);
+      color: var(--text-main);
       min-height: 100vh;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
-      padding: 18px 14px;
+      justify-content: center;
+      padding: 20px 14px;
       overflow-x: hidden;
       position: relative;
     }
@@ -46,20 +51,46 @@
       pointer-events: none;
     }
 
-    .card {
+    .wrapper {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .views-pill {
+      background: rgba(9, 24, 40, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 18px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .eye-icon { width: 17px; height: 17px; stroke: var(--gold); fill: none; stroke-width: 2.2; }
+    .views-count { color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+    .views-label { color: var(--text-muted); font-size: 10.5px; letter-spacing: 1.5px; }
+
+    .card {
+      width: 100%;
       background: var(--glass-card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
       border-radius: 26px;
-      padding: 24px 18px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-      overflow: hidden;
+      padding: 28px 18px 22px;
       text-align: center;
+      box-shadow: 0 24px 58px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      position: relative;
+      overflow: hidden;
     }
 
     #cardAnimCanvas {
@@ -76,318 +107,242 @@
       z-index: 1;
     }
 
-    .avatar-ring {
-      width: 78px;
-      height: 78px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      padding: 3px;
+    .logo-ring {
+      width: 92px; height: 92px; margin: 0 auto 16px; border-radius: 50%; padding: 3px;
       background: linear-gradient(135deg, #fce38a, #c8962e, #fce38a);
-      box-shadow: 0 0 20px rgba(240, 201, 92, 0.35);
-      overflow: hidden;
+      box-shadow: 0 0 24px rgba(240, 201, 92, 0.35);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
 
-    .avatar-inner {
+    .logo-inner { width: 100%; height: 100%; border-radius: 50%; background: #081523; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .logo-inner img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; pointer-events: none; }
+
+    .brand-main { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 600; letter-spacing: 4px; color: #ffffff; line-height: 1.25; margin-bottom: 4px; }
+    .brand-sub { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 500; letter-spacing: 4.5px; color: #e2e8f0; margin-bottom: 10px; }
+    .tagline { font-size: 9.5px; color: #94a3b8; letter-spacing: 2.4px; text-transform: uppercase; margin-bottom: 24px; }
+
+    .badges-container { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 24px; }
+    .badge-row { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 13px; border-radius: 50px; font-size: 10px; font-weight: 500;
+      color: #cbd5e1; letter-spacing: 1.1px; white-space: nowrap; transition: 0.25s ease;
+    }
+    .badge-pill:hover { border-color: rgba(240, 201, 92, 0.5); color: #ffffff; }
+
+    .music-bar {
+      background: rgba(8, 22, 36, 0.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px; padding: 11px 14px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; text-align: left;
+    }
+    .music-info { overflow: hidden; padding-right: 8px; }
+    .music-title { font-size: 12px; font-weight: 600; font-style: italic; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .music-sub { font-size: 9px; letter-spacing: 1.3px; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+    .music-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .eq-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 14px; }
+    .eq-bars span { width: 2.5px; height: 4px; background: var(--gold); border-radius: 2px; transition: height 0.2s; }
+    .eq-bars.playing span:nth-child(1) { animation: eq 0.55s infinite alternate; }
+    .eq-bars.playing span:nth-child(2) { animation: eq 0.38s infinite alternate 0.15s; }
+    .eq-bars.playing span:nth-child(3) { animation: eq 0.65s infinite alternate 0.1s; }
+    .eq-bars.playing span:nth-child(4) { animation: eq 0.45s infinite alternate 0.25s; }
+    @keyframes eq { 0% { height: 4px; } 100% { height: 14px; } }
+
+    .play-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08); color: #ffffff; display: flex;
+      align-items: center; justify-content: center; cursor: pointer; font-size: 12px; transition: 0.2s;
+    }
+    .play-btn:hover, .play-btn:focus, .play-btn:active { border-color: var(--gold); color: var(--gold); }
+
+    .action-panel {
+      background: rgba(7, 20, 34, 0.58);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 18px; padding: 18px 16px; margin-bottom: 18px;
+    }
+    .btn-claim {
       width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #081523;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .brand-title {
-      font-family: 'Cinzel', serif;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 2.5px;
-      color: #ffffff;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      letter-spacing: 2px;
-      color: var(--gold);
-      text-transform: uppercase;
-      margin-top: 4px;
-      margin-bottom: 18px;
-    }
-
-    .info-box {
-      background: var(--glass-box);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
       padding: 14px;
-      margin-bottom: 18px;
-      font-size: 12.5px;
-      color: #cbd5e1;
-      line-height: 1.55;
-    }
-
-    .claim-btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
+      border: 1px solid rgba(52, 211, 153, 0.45);
       border-radius: 14px;
       background: linear-gradient(135deg, #10b981, #059669);
       color: #ffffff;
       font-family: 'Orbitron', sans-serif;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 1.5px;
       cursor: pointer;
-      transition: 0.2s;
-      margin-bottom: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+    }
+    .btn-claim:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(16, 185, 129, 0.42); }
+    .btn-claim:active, .btn-claim:focus {
+      transform: scale(0.98);
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
     }
 
-    .claim-btn:hover { filter: brightness(1.08); }
+    .verify-box { display: none; flex-direction: column; align-items: center; gap: 10px; }
+    .spinner { width: 34px; height: 34px; border: 3px solid rgba(240, 201, 92, 0.2); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .dash-link-btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 13px;
-      border: 1px solid rgba(240, 201, 92, 0.45);
-      background: rgba(240, 201, 92, 0.1);
-      color: var(--gold);
-      font-family: 'Orbitron', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      cursor: pointer;
-    }
+    .hint-text { font-size: 10.5px; color: var(--text-muted); margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .status-text {
-      margin-top: 12px;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
+    .footer { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 11px; color: var(--text-muted); }
+    .shield-icon { width: 15px; height: 15px; stroke: var(--gold); fill: none; stroke-width: 2; }
+    .admin-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; opacity: 0.5; margin-left: 3px; }
+    .admin-btn:hover { opacity: 1; color: var(--gold); }
 
-    .admin-trigger {
-      position: fixed;
-      top: 14px;
-      right: 14px;
-      z-index: 20;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(10, 26, 44, 0.75);
-      color: var(--gold);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 8, 16, 0.82);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 380px;
-      background: #091b2e;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 20px;
-      padding: 18px;
-      text-align: left;
-    }
-
-    .modal-box h3 {
-      font-family: 'Cinzel', serif;
-      font-size: 15px;
-      color: var(--gold);
-      margin-bottom: 12px;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #05111d;
-      color: #ffffff;
-      font-size: 12.5px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 14px;
-    }
-
-    .btn-save {
-      padding: 9px 14px;
-      border: none;
-      border-radius: 10px;
-      background: #10b981;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-cancel {
-      padding: 9px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(8px); z-index: 100; align-items: center; justify-content: center; padding: 18px; }
+    .modal-box { background: #0c1d2e; border: 1px solid var(--gold); border-radius: 20px; width: 100%; max-width: 380px; padding: 22px; max-height: 90vh; overflow-y: auto; }
+    .modal-box h2 { font-family: 'Cinzel', serif; font-size: 17px; color: var(--gold); margin-bottom: 14px; text-align: center; letter-spacing: 1px; }
+    .input-group { margin-bottom: 11px; text-align: left; }
+    .input-group label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; }
+    .input-group input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15); background: #06111c; color: #fff; font-size: 12.5px; outline: none; user-select: text; -webkit-user-select: text; }
+    .input-group input:focus { border-color: var(--gold); }
+    .modal-actions { display: flex; gap: 10px; margin-top: 15px; }
+    .btn-save { flex: 1; padding: 11px; border: none; border-radius: 10px; background: var(--gold); color: #06111c; font-weight: 700; cursor: pointer; }
+    .btn-close { padding: 11px 16px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;">
   <canvas id="bgAnimCanvas"></canvas>
-  <button class="admin-trigger" onclick="openAdminModal()" title="Admin Settings">⚙️</button>
 
-  <div class="card">
-    <canvas id="cardAnimCanvas"></canvas>
-
-    <div class="avatar-ring">
-      <div class="avatar-inner">B</div>
+  <div class="wrapper">
+    <div class="views-pill">
+      <svg class="eye-icon" viewBox="0 0 24 24">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <span class="views-count" id="viewsCount">1,259</span>
+      <span class="views-label">VIEWS</span>
     </div>
 
-    <div class="brand-title" id="brandNameText">BUNNY</div>
-    <div class="brand-sub">AUTHENTICATION PORTAL</div>
+    <div class="card">
+      <canvas id="cardAnimCanvas"></canvas>
 
-    <div class="info-box">
-      Verification complete karne ke baad aap seedha <strong>Key Dashboard</strong> par pahunch jayenge jahan aapki access key khul jayegi.
+      <div class="logo-ring">
+        <div class="logo-inner">
+          <img id="customLogoImg" src="1000038370.jpg" alt="BUNNY Logo" onerror="this.style.display='none'; document.getElementById('fallbackLogoSvg').style.display='block';" />
+          <svg id="fallbackLogoSvg" style="display:none;" viewBox="0 0 200 200" width="100%" height="100%">
+            <rect width="200" height="200" fill="#091826"/>
+            <circle cx="100" cy="105" r="46" fill="#132c46" stroke="#f0c95c" stroke-width="4"/>
+            <text x="100" y="116" text-anchor="middle" fill="#f0c95c" font-size="34" font-family="Orbitron, sans-serif" font-weight="700">B</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="brand-main" id="siteName">BUNNY</div>
+      <div class="brand-sub">AUTHENTICATION</div>
+      <div class="tagline">SECURE KEY ACCESS &amp; VERIFICATION</div>
+
+      <div class="badges-container">
+        <div class="badge-row">
+          <span class="badge-pill">HWID LOCK</span>
+          <span class="badge-pill">ANTI-BOT</span>
+          <span class="badge-pill">AES-256</span>
+        </div>
+        <div class="badge-row">
+          <span class="badge-pill">ZERO-TRUST</span>
+          <span class="badge-pill">FAST EDGE</span>
+        </div>
+      </div>
+
+      <div class="music-bar">
+        <div class="music-info">
+          <div class="music-title">Demon Slayer — Ultrafunk Remix</div>
+          <div class="music-sub" id="musicStatusText">PLAYING BACKGROUND THEME</div>
+        </div>
+        <div class="music-controls">
+          <div class="eq-bars" id="eqBars">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <button class="play-btn" onclick="toggleMusic()" id="playPauseBtn">▶</button>
+        </div>
+      </div>
+
+      <div class="action-panel">
+        <div id="claimSection">
+          <button class="btn-claim" onclick="startClaim()">CLAIM KEY NOW</button>
+          <p class="hint-text">Tap to verify &amp; unlock key</p>
+        </div>
+
+        <div class="verify-box" id="verifySection">
+          <div class="spinner"></div>
+          <p style="font-size: 13px; font-weight: 600; color: var(--gold);" id="verifyText">Verifying Security Token...</p>
+          <p class="hint-text">Opening Key Dashboard...</p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <svg class="shield-icon" viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>Protected by <strong style="color: #cbd5e1;">SUPER X BUNNY</strong></span>
+        <button class="admin-btn" onclick="openAdmin()">⚙️</button>
+      </div>
     </div>
-
-    <button class="claim-btn" onclick="startVerification()">CLAIM KEY NOW</button>
-    <button class="dash-link-btn" onclick="goToDashboard()">OPEN KEY DASHBOARD</button>
-
-    <div class="status-text" id="statusMsg">Step 1: Verification shuru karne ke liye button dabayein.</div>
   </div>
 
-  <div class="modal-backdrop" id="adminModal">
-    <div class="modal-box" id="passStepBox">
-      <h3>ADMIN LOGIN</h3>
-      <div class="field">
-        <label>Admin Password</label>
-        <input type="password" id="adminPassInput" placeholder="Password daalein" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
-        <button class="btn-save" onclick="checkAdminPass()">Unlock</button>
-      </div>
-    </div>
+  <audio id="bgAudio" src="From Klickpin.com- Pin these 12 Fresh birthday party decor ideas that are trending right now and still timeless enough to save for later for creat.mp4" loop preload="auto"></audio>
 
-    <div class="modal-box" id="settingsStepBox" style="display:none;">
-      <h3>KEY & VPLINK SETTINGS</h3>
-      <div class="field">
-        <label>Active Key</label>
-        <input type="text" id="cfgKeyInput" placeholder="BUNNY-VIP-KEY-2026" />
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-box">
+      <h2>SUPER X BUNNY ADMIN</h2>
+      <div class="input-group">
+        <label>Admin Password</label>
+        <input type="password" id="adminPass" placeholder="Enter secret password" />
       </div>
-      <div class="field">
-        <label>VPLink URL (Verification Link)</label>
-        <input type="url" id="cfgVplinkInput" placeholder="https://vplink.in/..." />
+      <div class="input-group">
+        <label>Brand Name</label>
+        <input type="text" id="editName" placeholder="BUNNY" />
+      </div>
+      <div class="input-group">
+        <label>Phone Gallery se Logo Photo Chunein</label>
+        <input type="file" id="editLogoFile" accept="image/*" />
+      </div>
+      <div class="input-group">
+        <label>Song/Video File URL (Optional)</label>
+        <input type="url" id="editSongUrl" placeholder="From Klickpin.com-...mp4" />
+      </div>
+      <div class="input-group">
+        <label>VPLink URL</label>
+        <input type="url" id="editVplink" placeholder="https://vplink.in/your-link" />
+      </div>
+      <div class="input-group">
+        <label>Active Key</label>
+        <input type="text" id="editKey" placeholder="BUNNY-VIP-2026" />
       </div>
       <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeAdminModal()">Close</button>
-        <button class="btn-save" onclick="saveConfig()">Save</button>
+        <button class="btn-close" onclick="closeAdmin()">Cancel</button>
+        <button class="btn-save" onclick="saveSettings()">Save Live</button>
       </div>
     </div>
   </div>
 
   <script>
+    const FIREBASE_DB_URL = "";
+    const ADMIN_SECRET = "bunny123";
     const STORAGE_KEY = "super_x_bunny_saved";
-    const DEFAULT_CFG = {
+    const DEFAULT_MEDIA_FILE = "From Klickpin.com- Pin these 12 Fresh birthday party decor ideas that are trending right now and still timeless enough to save for later for creat.mp4";
+
+    let appConfig = {
       name: "BUNNY",
+      logoData: "",
+      songTitle: "Demon Slayer — Ultrafunk Remix",
+      songUrl: DEFAULT_MEDIA_FILE,
+      vplink: "",
       key: "BUNNY-VIP-KEY-2026",
-      vplink: ""
+      views: 1259
     };
 
-    function getCfg() {
-      try {
-        return { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
-      } catch (e) {
-        return { ...DEFAULT_CFG };
-      }
-    }
-
-    function applyCfg() {
-      const cfg = getCfg();
-      document.getElementById("brandNameText").innerText = cfg.name || "BUNNY";
-    }
-
-    function goToDashboard() {
-      const cfg = getCfg();
-      const target = "getkey.html?verified=true&key=" + encodeURIComponent(cfg.key);
-      window.location.href = target;
-    }
-
-    function startVerification() {
-      const cfg = getCfg();
-      const statusEl = document.getElementById("statusMsg");
-      if (cfg.vplink && cfg.vplink.trim()) {
-        statusEl.innerText = "VPLink open ho raha hai... Complete hote hi Key Dashboard khulega.";
-        window.location.href = cfg.vplink.trim();
-      } else {
-        statusEl.innerText = "VPLink set nahi hai—seedha Key Dashboard open ho raha hai...";
-        setTimeout(goToDashboard, 700);
-      }
-    }
-
-    function openAdminModal() {
-      document.getElementById("adminModal").classList.add("open");
-      document.getElementById("passStepBox").style.display = "block";
-      document.getElementById("settingsStepBox").style.display = "none";
-      document.getElementById("adminPassInput").value = "";
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.remove("open");
-    }
-
-    function checkAdminPass() {
-      const pass = document.getElementById("adminPassInput").value;
-      if (pass === "bunny123") {
-        const cfg = getCfg();
-        document.getElementById("cfgKeyInput").value = cfg.key;
-        document.getElementById("cfgVplinkInput").value = cfg.vplink;
-        document.getElementById("passStepBox").style.display = "none";
-        document.getElementById("settingsStepBox").style.display = "block";
-      } else {
-        alert("Galat password!");
-      }
-    }
-
-    function saveConfig() {
-      const cfg = getCfg();
-      cfg.key = document.getElementById("cfgKeyInput").value.trim() || DEFAULT_CFG.key;
-      cfg.vplink = document.getElementById("cfgVplinkInput").value.trim();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-      applyCfg();
-      closeAdminModal();
-      document.getElementById("statusMsg").innerText = "Settings save ho gayi hain!";
-    }
+    document.addEventListener("selectstart", (e) => {
+      if (e.target.tagName !== "INPUT") e.preventDefault();
+    });
 
     function createStormEngine(canvasId, dropCount, ringCount, rippleMax, boltMin, boltSpan) {
       const cvs = document.getElementById(canvasId);
@@ -397,7 +352,7 @@
       const ripples = [];
       let bolt = null;
       let flashAlpha = 0;
-      let nextBoltIn = 40 + Math.floor(Math.random() * 40);
+      let nextBoltIn = 35 + Math.floor(Math.random() * 45);
 
       function resize() {
         const rect = cvs.getBoundingClientRect();
@@ -411,10 +366,10 @@
         return {
           x: Math.random() * w,
           y: -15 - Math.random() * h,
-          len: 10 + Math.random() * 12,
-          speed: 4 + Math.random() * 3,
-          hitY: h * (0.2 + Math.random() * 0.75),
-          alpha: 0.14 + Math.random() * 0.16
+          len: 10 + Math.random() * 13,
+          speed: 4.2 + Math.random() * 3.2,
+          hitY: h * (0.2 + Math.random() * 0.76),
+          alpha: 0.14 + Math.random() * 0.18
         };
       }
 
@@ -424,53 +379,68 @@
         drops.push(d);
       }
 
-      function addRipple(x, y, maxR, rings = ringCount) {
-        if (ripples.length > 30) ripples.shift();
-        ripples.push({ x, y, r: 2, maxR, rings, gap: 7, alpha: 0.58 });
+      function addMultiRipple(x, y, maxR, rings = ringCount) {
+        if (ripples.length > 34) ripples.shift();
+        ripples.push({
+          x,
+          y,
+          r: 2,
+          maxR: maxR + Math.random() * 12,
+          rings,
+          gap: 7,
+          alpha: 0.62
+        });
       }
 
-      function triggerBolt() {
+      function triggerLightning() {
         const startX = w * (0.15 + Math.random() * 0.7);
-        let curX = startX, curY = 0;
+        let curX = startX;
+        let curY = 0;
         const pts = [{ x: curX, y: curY }];
-        const segs = 6;
-        const reach = h * (0.35 + Math.random() * 0.2);
+        const segs = 7;
+        const reach = h * (0.36 + Math.random() * 0.22);
         for (let s = 1; s <= segs; s++) {
-          curX += (-22 + Math.random() * 44);
+          curX += (-24 + Math.random() * 48);
           curY = (reach / segs) * s;
           pts.push({ x: curX, y: curY });
         }
-        bolt = { pts, life: 15 };
-        flashAlpha = 0.12;
+        bolt = { pts, life: 16 };
+        flashAlpha = 0.14;
       }
 
       function frame() {
         c.clearRect(0, 0, w, h);
+
         if (flashAlpha > 0.002) {
           c.fillStyle = `rgba(186, 230, 253, ${flashAlpha})`;
           c.fillRect(0, 0, w, h);
           flashAlpha *= 0.84;
         }
+
         if (bolt) {
           c.save();
           c.beginPath();
           c.moveTo(bolt.pts[0].x, bolt.pts[0].y);
-          for (let i = 1; i < bolt.pts.length; i++) c.lineTo(bolt.pts[i].x, bolt.pts[i].y);
+          for (let i = 1; i < bolt.pts.length; i++) {
+            c.lineTo(bolt.pts[i].x, bolt.pts[i].y);
+          }
           c.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, bolt.life / 12)})`;
-          c.lineWidth = 2.2;
+          c.lineWidth = 2.5;
           c.shadowColor = "#38bdf8";
-          c.shadowBlur = 12;
+          c.shadowBlur = 14;
           c.stroke();
           c.restore();
+
           bolt.life -= 1;
           if (bolt.life <= 0) bolt = null;
         } else {
           nextBoltIn -= 1;
           if (nextBoltIn <= 0) {
-            triggerBolt();
+            triggerLightning();
             nextBoltIn = boltMin + Math.floor(Math.random() * boltSpan);
           }
         }
+
         for (let i = ripples.length - 1; i >= 0; i--) {
           const rp = ripples[i];
           for (let k = 0; k < rp.rings; k++) {
@@ -483,16 +453,19 @@
               c.strokeStyle = k % 2 === 0
                 ? `rgba(210, 238, 255, ${fade})`
                 : `rgba(240, 201, 92, ${fade * 0.72})`;
-              c.lineWidth = 1.2;
+              c.lineWidth = k === 0 ? 1.45 : 1.1;
               c.stroke();
               c.restore();
             }
           }
-          rp.r += 0.9;
+          rp.r += 0.95;
           rp.alpha -= 0.011;
-          if (rp.alpha <= 0 || (rp.r - (rp.rings - 1) * rp.gap) >= rp.maxR) ripples.splice(i, 1);
+          if (rp.alpha <= 0 || (rp.r - (rp.rings - 1) * rp.gap) >= rp.maxR) {
+            ripples.splice(i, 1);
+          }
         }
-        c.lineWidth = 1.1;
+
+        c.lineWidth = 1.2;
         for (let i = 0; i < drops.length; i++) {
           const d = drops[i];
           c.strokeStyle = `rgba(203, 213, 225, ${d.alpha})`;
@@ -502,21 +475,24 @@
           c.stroke();
           d.y += d.speed;
           if (d.y >= d.hitY) {
-            addRipple(d.x, d.hitY, rippleMax, 2);
+            addMultiRipple(d.x, d.hitY, rippleMax, 2);
             drops[i] = makeDrop();
           }
         }
+
         requestAnimationFrame(frame);
       }
+
       frame();
+      return { addMultiRipple, resize };
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      createStormEngine("bgAnimCanvas", 36, 4, 32, 80, 55);
-      createStormEngine("cardAnimCanvas", 18, 3, 26, 95, 65);
-      applyCfg();
-    });
-  </script>
-</body>
-  </html>
-  
+    const bgStorm = createStormEngine("bgAnimCanvas", 40, 4, 34, 75, 55);
+    const cardStorm = createStormEngine("cardAnimCanvas", 20, 4, 28, 95, 65);
+
+    window.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, input, .modal-box")) return;
+      bgStorm.addMultiRipple(e.clientX, e.clientY, 42, 4);
+      const cardRect = document.querySelector(".card").getBoundingClientRect();
+      if (e.clientX >= cardRect.left && e.clientX <= cardRect.right && e.clientY >= cardRect.top && e.clientY <= cardRect.bottom) {
+      
