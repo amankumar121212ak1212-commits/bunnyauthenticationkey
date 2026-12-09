@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUNNY AUTHENTICATION — Key Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --glass-card: rgba(10, 26, 44, 0.56);
+      --glass-box: rgba(7, 20, 34, 0.68);
+      --border: rgba(255, 255, 255, 0.15);
+      --gold: #f0c95c;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    body {
+      background: linear-gradient(180deg, #0d2f46 0%, #081e30 55%, #05111d 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #bgAnimCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      background: var(--glass-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 18px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    #cardAnimCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card > *:not(#cardAnimCanvas) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    .key-box {
+      background: var(--glass-box);
+      border: 1px solid rgba(240, 201, 92, 0.35);
+      border-radius: 16px;
+      padding: 16px 14px;
+      margin-bottom: 14px;
+    }
+
+    .key-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .key-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .copy-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .timer-box {
+      background: var(--glass-box);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .timer-num {
+      font-family: 'Orbitron', sans-serif;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .back-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgAnimCanvas"></canvas>
+
+  <div class="card">
+    <canvas id="cardAnimCanvas"></canvas>
+
+    <div class="brand-title">BUNNY KEY</div>
+    <div class="brand-sub">ACTIVE ACCESS DASHBOARD</div>
+
+    <div class="key-box">
+      <div class="key-label">Your Generated Key</div>
+      <div class="key-value" id="keyDisplay">BUNNY-VIP-KEY-2026</div>
+      <button class="copy-btn" onclick="copyKey()">COPY KEY</button>
+    </div>
+
+    <div class="timer-box">
+      Session Valid For: <span class="timer-num" id="timerText">24:00:00</span>
+    </div>
+
+    <button class="back-btn" onclick="window.location.href='index.html'">← Back to Verification</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "super_x_bunny_saved";
+
+    function loadKey() {
+      const params = new URLSearchParams(window.location.search);
+      const urlKey = params.get("key");
+      let savedKey = "";
+      try {
+        savedKey = (JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")).key || "";
+      } catch (e) {}
+      const finalKey = (urlKey && urlKey.trim()) || (savedKey && savedKey.trim()) || "BUNNY-VIP-KEY-2026";
+      document.getElementById("keyDisplay").innerText = finalKey;
+    }
+
+    function copyKey() {
+      const txt = document.getElementById("keyDisplay").innerText;
+      navigator.clipboard?.writeText(txt).then(() => {
+        alert("Key copy ho gayi: " + txt);
+      }).catch(() => {
+        const temp = document.createElement("textarea");
+        temp.value = txt;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        alert("Key copy ho gayi: " + txt);
+      });
+    }
+
+    let remainingSec = 24 * 3600;
+    function updateTimer() {
+      const hrs = String(Math.floor(remainingSec / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, "0");
+      const secs = String(remainingSec % 60).padStart(2, "0");
+      document.getElementById("timerText").innerText = `${hrs}:${mins}:${secs}`;
+      if (remainingSec > 0) remainingSec--;
+    }
+
+    function createStormEngine(canvasId, dropCount, ringCount, rippleMax, boltMin, boltSpan) {
+      const cvs = document.getElementById(canvasId);
+      const c = cvs.getContext("2d");
+      let w = 0, h = 0;
+      const drops = [];
+      const ripples = [];
+      let bolt = null;
+      let flashAlpha = 0;
+      let nextBoltIn = 40 + Math.floor(Math.random() * 40);
+
+      function resize() {
+        const rect = cvs.getBoundingClientRect();
+        w = cvs.width = Math.max(1, Math.floor(rect.width));
+        h = cvs.height = Math.max(1, Math.floor(rect.height));
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function makeDrop() {
+        return {
+          x: Math.random() * w,
+          y: -15 - Math.random() * h,
+          len: 10 + Math.random() * 12,
+          speed: 4 + Math.random() * 3,
+          hitY: h * (0.2 + Math.random() * 0.75),
+          alpha: 0.14 + Math.random() * 0.16
+        };
+      }
+
+      for (let i = 0; i < dropCount; i++) {
+        const d = makeDrop();
+        d.y = Math.random() * h;
+        drops.push(d);
+      }
+
+      function addRipple(x, y, maxR, rings = ringCount) {
+        if (ripples.length > 30) ripples.shift();
+        ripples.push({ x, y, r: 2, maxR, rings, gap: 7, alpha: 0.58 });
+      }
+
+      function triggerBolt() {
+        const startX = w * (0.15 + Math.random() * 0.7);
+        let curX = startX, curY = 0;
+        const pts = [{ x: curX, y: curY }];
+        const segs = 6;
+        const reach = h * (0.35 + Math.random() * 0.2);
+        for (let s = 1; s <= segs; s++) {
+          curX += (-22 + Math.random() * 44);
+          curY = (reach / segs) * s;
+          pts.push({ x: curX, y: curY });
+        }
+        bolt = { pts, life: 15 };
+        flashAlpha = 0.12;
+      }
+
+      function frame() {
+        c.clearRect(0, 0, w, h);
+        if (flashAlpha > 0.002) {
+          c.fillStyle = `rgba(186, 230, 253, ${flashAlpha})`;
+          c.fillRect(0, 0, w, h);
+          flashAlpha *= 0.84;
+        }
+        if (bolt) {
+          c.save();
+          c.beginPath();
+          c.moveTo(bolt.pts[0].x, bolt.pts[0].y);
+          for (let i = 1; i < bolt.pts.length; i++) c.lineTo(bolt.pts[i].x, bolt.pts[i].y);
+          c.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, bolt.life / 12)})`;
+          c.lineWidth = 2.2;
+          c.shadowColor = "#38bdf8";
+          c.shadowBlur = 12;
+          c.stroke();
+          c.restore();
+          bolt.life -= 1;
+          if (bolt.life <= 0) bolt = null;
+        } else {
+          nextBoltIn -= 1;
+          if (nextBoltIn <= 0) {
+            triggerBolt();
+            nextBoltIn = boltMin + Math.floor(Math.random() * boltSpan);
+          }
+        }
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          for (let k = 0; k < rp.rings; k++) {
+            const rad = rp.r - k * rp.gap;
+            if (rad > 1) {
+              const fade = Math.max(0, rp.alpha * (1 - k * 0.2));
+              c.save();
+              c.beginPath();
+              c.ellipse(rp.x, rp.y, rad, rad * 0.45, 0, 0, Math.PI * 2);
+              c.strokeStyle = k % 2 === 0
+                ? `rgba(210, 238, 255, ${fade})`
+                : `rgba(240, 201, 92, ${fade * 0.72})`;
+              c.lineWidth = 1.2;
+              c.stroke();
+              c.restore();
+            }
+          }
+          rp.r += 0.9;
+          rp.alpha -= 0.011;
+          if (rp.alpha <= 0 || (rp.r - (rp.rings - 1) * rp.gap) >= rp.maxR) ripples.splice(i, 1);
+        }
+        c.lineWidth = 1.1;
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          c.strokeStyle = `rgba(203, 213, 225, ${d.alpha})`;
+          c.beginPath();
+          c.moveTo(d.x, d.y);
+          c.lineTo(d.x, d.y + d.len);
+          c.stroke();
+          d.y += d.speed;
+          if (d.y >= d.hitY) {
+            addRipple(d.x, d.hitY, rippleMax, 2);
+            drops[i] = makeDrop();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadKey();
+      updateTimer();
+      setInterval(updateTimer, 1000);
+      createStormEngine("bgAnimCanvas", 36, 4, 32, 80, 55);
+      createStormEngine("cardAnimCanvas", 18, 3, 26, 95, 65);
+    });
+  </script>
+</body>
+</html>
