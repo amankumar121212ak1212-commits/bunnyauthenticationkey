@@ -2,18 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUNNY AUTHENTICATION — Secure Key Access</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUNNY AUTHENTICATION</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Orbitron:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --glass-card: rgba(10, 28, 52, 0.44);
-      --glass-border: rgba(147, 197, 253, 0.24);
-      --gold: #f0c95c;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-    }
-
     * {
       margin: 0; padding: 0; box-sizing: border-box;
       font-family: 'Poppins', sans-serif;
@@ -25,309 +17,192 @@
     }
 
     html, body {
-      width: 100%; height: 100vh;
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-
-    body {
-      background: linear-gradient(180deg, #0d2f49 0%, #081e34 55%, #051120 100%);
-      color: var(--text-main);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 16px 14px; position: relative;
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at top, #123b63 0%, #09213a 55%, #051221 100%);
+      color: #f8fafc; position: fixed; inset: 0;
     }
 
     #bgVideo {
       position: fixed; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; z-index: 0; pointer-events: none; opacity: 0.42;
+      object-fit: cover; z-index: 0; pointer-events: none; opacity: 0.36;
     }
 
-    #bgAnimCanvas {
+    #rainCanvas {
       position: fixed; inset: 0; width: 100%; height: 100%;
       z-index: 1; pointer-events: none;
     }
 
-    .enter-overlay {
-      position: fixed; inset: 0; z-index: 90;
-      background: rgba(6, 22, 42, 0.34);
-      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; cursor: pointer; transition: opacity 0.35s ease, visibility 0.35s ease;
+    .screen {
+      position: relative; z-index: 2; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
 
-    .enter-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-
-    .enter-play-circle {
-      width: 72px; height: 72px; border-radius: 50%;
-      border: 1.5px solid rgba(125, 211, 252, 0.72);
-      background: rgba(10, 32, 60, 0.38);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
+    .auth-card {
+      width: 100%; max-width: 390px;
+      background: rgba(10, 28, 52, 0.56); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(147, 197, 253, 0.24); border-radius: 26px; padding: 26px 20px 20px;
+      box-shadow: 0 24px 58px rgba(0, 0, 0, 0.5); text-align: center;
     }
 
-    .enter-play-triangle { font-size: 22px; color: #f8fafc; margin-left: 3px; }
-    .enter-title { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 500; letter-spacing: 2.5px; color: #f8fafc; }
-    .enter-sound { font-size: 11px; letter-spacing: 3.5px; color: #e2e8f0; text-transform: uppercase; }
-    .wrapper { position: relative; z-index: 2; width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; }
-
-    .views-pill {
-      background: rgba(9, 27, 48, 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(147, 197, 253, 0.2); padding: 6px 18px; border-radius: 50px;
-      margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    .logo-wrap {
+      width: 82px; height: 82px; margin: 0 auto 14px; border-radius: 50%; padding: 3px;
+      background: linear-gradient(135deg, #fce38a, #c8962e, #fce38a); overflow: hidden;
     }
 
-    .eye-icon { width: 17px; height: 17px; stroke: var(--gold); fill: none; stroke-width: 2.2; }
-    .views-count { color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; }
-    .views-label { color: var(--text-muted); font-size: 10.5px; letter-spacing: 1.5px; }
-
-    .card {
-      width: 100%; background: var(--glass-card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--glass-border); border-radius: 26px; padding: 24px 18px 20px;
-      text-align: center; box-shadow: 0 24px 58px rgba(0, 0, 0, 0.45); position: relative; overflow: hidden;
+    .logo-wrap img {
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; object-position: top center; display: block; pointer-events: none;
     }
 
-    #cardAnimCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-    .card > *:not(#cardAnimCanvas) { position: relative; z-index: 1; }
-
-    .logo-ring {
-      width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 50%; padding: 3px;
-      background: linear-gradient(135deg, #fce38a, #c8962e, #fce38a);
-      overflow: hidden; display: flex; align-items: center; justify-content: center;
-    }
-
-    .logo-inner { width: 100%; height: 100%; border-radius: 50%; background: #081523; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    .logo-inner img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-
-    .brand-main { font-family: 'Cinzel', serif; font-size: 23px; font-weight: 600; letter-spacing: 4px; color: #ffffff; margin-bottom: 3px; }
-    .brand-sub { font-family: 'Cinzel', serif; font-size: 17px; font-weight: 500; letter-spacing: 4.5px; color: #e2e8f0; margin-bottom: 8px; }
-    .tagline { font-size: 9.5px; color: #94a3b8; letter-spacing: 2.4px; text-transform: uppercase; margin-bottom: 20px; }
-
-    .badges-container { display: flex; flex-direction: column; align-items: center; gap: 9px; margin-bottom: 20px; }
-    .badge-row { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
-    .badge-pill {
-      background: rgba(15, 42, 74, 0.48); border: 1px solid rgba(147, 197, 253, 0.18);
-      padding: 6px 13px; border-radius: 50px; font-size: 10px; font-weight: 500; color: #cbd5e1; letter-spacing: 1.1px;
-    }
-
-    .music-bar {
-      background: rgba(8, 25, 44, 0.58); border: 1px solid rgba(147, 197, 253, 0.18);
-      border-radius: 16px; padding: 11px 14px; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between; text-align: left;
-    }
-    .music-info { overflow: hidden; padding-right: 8px; }
-    .music-title { font-size: 12px; font-weight: 600; font-style: italic; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .music-sub { font-size: 9px; letter-spacing: 1.3px; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
-    .music-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .eq-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 14px; }
-    .eq-bars span { width: 2.5px; height: 4px; background: #7dd3fc; border-radius: 2px; }
-    .eq-bars.playing span:nth-child(1) { animation: eq 0.55s infinite alternate; }
-    .eq-bars.playing span:nth-child(2) { animation: eq 0.38s infinite alternate 0.15s; }
-    .eq-bars.playing span:nth-child(3) { animation: eq 0.65s infinite alternate 0.1s; }
-    .eq-bars.playing span:nth-child(4) { animation: eq 0.45s infinite alternate 0.25s; }
-    @keyframes eq { 0% { height: 4px; } 100% { height: 14px; } }
-
-    .play-btn {
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 1px solid rgba(147, 197, 253, 0.35); background: rgba(15, 42, 74, 0.5);
-      color: #f8fafc; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px;
-    }
-
-    .action-panel {
-      background: rgba(7, 22, 40, 0.58); border: 1px solid rgba(147, 197, 253, 0.16);
-      border-radius: 18px; padding: 14px; margin-bottom: 16px;
-    }
+    .brand-name { font-family: 'Cinzel', serif; font-size: 22px; font-weight: 700; letter-spacing: 3px; color: #ffffff; }
+    .brand-sub { font-size: 11px; letter-spacing: 2.2px; color: #94a3b8; text-transform: uppercase; margin-top: 3px; margin-bottom: 18px; }
 
     .btn-claim {
-      width: 100%; padding: 14px;
-      border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 14px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #ffffff; font-family: 'Orbitron', sans-serif;
-      font-size: 13.5px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer;
-      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
+      font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+      cursor: pointer; box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
     }
-    .btn-claim:active { transform: scale(0.98); }
 
-    .verify-box { display: none; flex-direction: column; gap: 10px; text-align: left; }
-    .terminal-line { background: rgba(8, 22, 38, 0.72); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px 14px; font-size: 12px; color: #4ade80; display: flex; gap: 8px; }
-    .clearance-box { background: rgba(6, 54, 44, 0.65); border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 14px; padding: 14px 12px; text-align: center; }
-    .clearance-head { display: flex; align-items: center; justify-content: center; gap: 8px; color: #4ade80; font-family: 'Orbitron', sans-serif; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
-    .clearance-sub { font-size: 11px; color: #94a3b8; }
-    .hint-text { font-size: 10.5px; color: var(--text-muted); margin-top: 8px; text-align: center; }
+    .status-note { margin-top: 12px; font-size: 11.5px; color: #bae6fd; min-height: 18px; }
 
-    .footer { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 11px; color: var(--text-muted); }
-    .shield-icon { width: 15px; height: 15px; stroke: var(--gold); fill: none; stroke-width: 2; }
-    .admin-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; opacity: 0.75; margin-left: 3px; }
+    .bottom-bar {
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(147, 197, 253, 0.14);
+      display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #94a3b8;
+    }
 
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(4, 14, 26, 0.9); backdrop-filter: blur(8px); z-index: 100; align-items: center; justify-content: center; padding: 18px; }
-    .modal-box { background: #0b2138; border: 1px solid rgba(125, 211, 252, 0.45); border-radius: 20px; width: 100%; max-width: 380px; padding: 22px; max-height: 90vh; overflow-y: auto; }
-    .modal-box h2 { font-family: 'Cinzel', serif; font-size: 17px; color: #7dd3fc; margin-bottom: 14px; text-align: center; }
-    .input-group { margin-bottom: 11px; text-align: left; }
-    .input-group label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; }
-    .input-group input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(147, 197, 253, 0.2); background: #061322; color: #fff; font-size: 12.5px; user-select: text; -webkit-user-select: text; }
-    .input-group input:focus { border-color: #38bdf8; }
-    .modal-actions { display: flex; gap: 10px; margin-top: 15px; }
-    .btn-save { flex: 1; padding: 11px; border: none; border-radius: 10px; background: #38bdf8; color: #051221; font-weight: 700; cursor: pointer; }
-    .btn-close { padding: 11px 16px; border: 1px solid rgba(147, 197, 253, 0.25); border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
+    .gear-btn {
+      background: rgba(15, 38, 68, 0.7); border: 1px solid rgba(147, 197, 253, 0.25);
+      color: #e2e8f0; border-radius: 10px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+    }
+
+    .admin-modal {
+      display: none; position: fixed; inset: 0; z-index: 10;
+      background: rgba(3, 11, 22, 0.82); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+
+    .admin-box {
+      width: 100%; max-width: 360px; background: #091d36;
+      border: 1px solid rgba(240, 201, 92, 0.45); border-radius: 20px; padding: 18px; text-align: left;
+    }
+
+    .admin-title { font-family: 'Orbitron', sans-serif; font-size: 13px; color: #f0c95c; margin-bottom: 12px; }
+    .field-lbl { display: block; font-size: 11px; color: #cbd5e1; margin: 10px 0 5px; }
+    .field-inp {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(147, 197, 253, 0.28); background: #051120;
+      color: #ffffff; font-size: 12.5px; -webkit-user-select: text; user-select: text;
+    }
+
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .btn-gold {
+      flex: 1; padding: 11px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #fce38a, #c8962e); color: #061322;
+      font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .btn-close {
+      padding: 11px 14px; border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px; background: transparent; color: #e2e8f0; font-size: 12px; cursor: pointer;
+    }
   </style>
 </head>
-<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;">
-  <canvas id="bgAnimCanvas"></canvas>
-
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onselectstart="return false;">
   <video id="bgVideo" autoplay loop muted playsinline>
     <source src="bg_video.mp4" type="video/mp4" />
   </video>
+  <audio id="bgAudio" loop preload="auto">
+    <source src="song.mp4" type="audio/mp4" />
+  </audio>
+  <canvas id="rainCanvas"></canvas>
 
-  <div class="enter-overlay" id="enterOverlay" onclick="enterWithSound()">
-    <div class="enter-play-circle">
-      <span class="enter-play-triangle">▷</span>
-    </div>
-    <div class="enter-title">CLICK TO ENTER</div>
-    <div class="enter-sound">SOUND ON</div>
-  </div>
-
-  <div class="wrapper">
-    <div class="views-pill">
-      <svg class="eye-icon" viewBox="0 0 24 24">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      </svg>
-      <span class="views-count" id="viewsCount">1,259</span>
-      <span class="views-label">VIEWS</span>
-    </div>
-
-    <div class="card">
-      <canvas id="cardAnimCanvas"></canvas>
-
-      <div class="logo-ring">
-        <div class="logo-inner">
-          <img id="customLogoImg" src="1000038370.jpg" alt="BUNNY Logo" onerror="this.style.display='none'; document.getElementById('fallbackLogoSvg').style.display='block';" />
-          <svg id="fallbackLogoSvg" style="display:none;" viewBox="0 0 200 200" width="100%" height="100%">
-            <rect width="200" height="200" fill="#091826"/>
-            <circle cx="100" cy="105" r="46" fill="#132c46" stroke="#f0c95c" stroke-width="4"/>
-            <text x="100" y="116" text-anchor="middle" fill="#f0c95c" font-size="34" font-family="Orbitron, sans-serif" font-weight="700">B</text>
-          </svg>
-        </div>
+  <div class="screen">
+    <div class="auth-card">
+      <div class="logo-wrap">
+        <img id="mainLogo" src="logo.jpg" alt="BUNNY" onerror="this.style.display='none';" />
       </div>
-
-      <div class="brand-main" id="siteName">BUNNY</div>
+      <div class="brand-name" id="mainBrand">BUNNY</div>
       <div class="brand-sub">AUTHENTICATION</div>
-      <div class="tagline">SECURE KEY ACCESS &amp; VERIFICATION</div>
 
-      <div class="badges-container">
-        <div class="badge-row">
-          <span class="badge-pill">HWID LOCK</span>
-          <span class="badge-pill">ANTI-BOT</span>
-          <span class="badge-pill">AES-256</span>
-        </div>
-        <div class="badge-row">
-          <span class="badge-pill">ZERO-TRUST</span>
-          <span class="badge-pill">FAST EDGE</span>
-        </div>
-      </div>
+      <button class="btn-claim" type="button" id="claimBtn" onclick="startClaimFlow()">CLAIM KEY NOW</button>
+      <div class="status-note" id="claimStatus"></div>
 
-      <div class="music-bar">
-        <div class="music-info">
-          <div class="music-title">Demon Slayer — Ultrafunk Remix</div>
-          <div class="music-sub" id="musicStatusText">TAP PLAY FOR SONG</div>
-        </div>
-        <div class="music-controls">
-          <div class="eq-bars" id="eqBars">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <button class="play-btn" type="button" onclick="toggleMusic()" id="playPauseBtn">▶</button>
-        </div>
-      </div>
-
-      <div class="action-panel">
-        <div id="claimSection">
-          <button class="btn-claim" type="button" onclick="startClaim()">CLAIM KEY NOW</button>
-          <p class="hint-text">Tap to verify &amp; unlock key</p>
-        </div>
-
-        <div class="verify-box" id="verifySection">
-          <div class="terminal-line">
-            <span>&gt;</span>
-            <span id="verifyText">Access granted! Unlocking key link...</span>
-          </div>
-          <div class="clearance-box">
-            <div class="clearance-head">
-              <span>✓</span>
-              <span>CLEARANCE GRANTED</span>
-            </div>
-            <div class="clearance-sub">Redirecting to destination...</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="footer">
-        <svg class="shield-icon" viewBox="0 0 24 24">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        </svg>
-        <span>Protected by <strong style="color: #cbd5e1;">SUPER X BUNNY</strong></span>
-        <button class="admin-btn" type="button" onclick="handleGearTap()">⚙️</button>
+      <div class="bottom-bar">
+        <span>Protected by <strong style="color:#cbd5e1;">SUPER X BUNNY</strong></span>
+        <button class="gear-btn" type="button" onclick="handleGearTap()">⚙️</button>
       </div>
     </div>
   </div>
 
-  <audio id="bgAudio" loop preload="none"></audio>
+  <div class="admin-modal" id="adminModal">
+    <div class="admin-box">
+      <div class="admin-title">ADMIN PANEL</div>
 
-  <div class="modal-overlay" id="adminModal">
-    <div class="modal-box">
-      <h2>SUPER X BUNNY ADMIN</h2>
-      <div class="input-group">
-        <label>Brand Name</label>
-        <input type="text" id="editName" placeholder="BUNNY" />
+      <div id="adminLoginView">
+        <label class="field-lbl" for="adminPassInput">Admin Password</label>
+        <input class="field-inp" id="adminPassInput" type="password" placeholder="Enter password" />
+        <div class="modal-actions">
+          <button class="btn-gold" type="button" onclick="unlockAdmin()">LOGIN</button>
+          <button class="btn-close" type="button" onclick="closeAdmin()">CLOSE</button>
+        </div>
       </div>
-      <div class="input-group">
-        <label>Phone Gallery se Logo Photo Chunein</label>
-        <input type="file" id="editLogoFile" accept="image/*" />
-      </div>
-      <div class="input-group">
-        <label>Song Direct URL (.mp3 / .mp4)</label>
-        <input type="url" id="editSongUrl" placeholder="https://example.com/song.mp3" />
-      </div>
-      <div class="input-group">
-        <label>VPLink URL</label>
-        <input type="url" id="editVplink" placeholder="https://vplink.in/your-link" />
-      </div>
-      <div class="input-group">
-        <label>Active Key</label>
-        <input type="text" id="editKey" placeholder="BUNNY-VIP-2026" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-close" type="button" onclick="closeAdmin()">Cancel</button>
-        <button class="btn-save" type="button" onclick="saveSettings()">Save Live</button>
+
+      <div id="adminSettingsView" style="display:none;">
+        <label class="field-lbl" for="vplinkInput">VPLink Short URL</label>
+        <input class="field-inp" id="vplinkInput" type="text" placeholder="https://vplink.in/JQzH" />
+
+        <label class="field-lbl" for="keyInput">Access Key</label>
+        <input class="field-inp" id="keyInput" type="text" placeholder="ROLEX-X-MODS-6HOURS" />
+
+        <div class="modal-actions">
+          <button class="btn-gold" type="button" onclick="saveAdminSettings()">SAVE LIVE</button>
+          <button class="btn-close" type="button" onclick="closeAdmin()">CLOSE</button>
+        </div>
       </div>
     </div>
   </div>
-    <script>
-    const FIREBASE_DB_URL = "";
-    const VALID_PASSWORDS = ["Amit", "Bunny@2026#Admin"];
+
+  <script>
     const STORAGE_KEY = "super_x_bunny_saved";
-
-    let appConfig = {
+    const DEFAULT_CONFIG = {
       name: "BUNNY",
-      logoData: "",
-      songTitle: "Demon Slayer — Ultrafunk Remix",
-      songUrl: "",
-      vplink: "",
-      key: "BUNNY-VIP-KEY-2026",
-      views: 1259
+      logo: "logo.jpg",
+      key: "ROLEX-X-MODS-6HOURS",
+      vplink: "https://vplink.in/JQzH"
     };
 
-    function createStormEngine(canvasId, dropCount, ringCount, rippleMax, boltMin, boltSpan) {
-      const cvs = document.getElementById(canvasId);
-      if (!cvs || !cvs.getContext) return { addMultiRipple: () => {}, resize: () => {} };
+    let gearTaps = 0;
+    let gearTimer = null;
+
+    function getConfig() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+      return {
+        name: (saved.name || DEFAULT_CONFIG.name).trim(),
+        logo: DEFAULT_CONFIG.logo,
+        key: (saved.key || DEFAULT_CONFIG.key).trim(),
+        vplink: (saved.vplink || DEFAULT_CONFIG.vplink).trim()
+      };
+    }
+
+    function applyConfig() {
+      const cfg = getConfig();
+      document.getElementById("mainBrand").innerText = cfg.name;
+      document.getElementById("mainLogo").src = cfg.logo;
+      document.getElementById("vplinkInput").value = cfg.vplink;
+      document.getElementById("keyInput").value = cfg.key;
+    }
+
+    function startRainCanvas() {
+      const cvs = document.getElementById("rainCanvas");
+      if (!cvs || !cvs.getContext) return;
       const c = cvs.getContext("2d");
       let w = 0, h = 0;
       const drops = [], ripples = [];
-      let bolt = null, flashAlpha = 0, nextBoltIn = 35 + Math.floor(Math.random() * 45);
 
       function resize() {
-        const rect = cvs.getBoundingClientRect();
-        w = cvs.width = Math.max(1, Math.floor(rect.width || window.innerWidth || 360));
-        h = cvs.height = Math.max(1, Math.floor(rect.height || window.innerHeight || 640));
+        w = cvs.width = window.innerWidth || 360;
+        h = cvs.height = window.innerHeight || 640;
       }
       window.addEventListener("resize", resize);
       resize();
@@ -335,303 +210,115 @@
       function makeDrop() {
         return {
           x: Math.random() * w, y: -15 - Math.random() * h,
-          len: 10 + Math.random() * 13, speed: 4.2 + Math.random() * 3.2,
-          hitY: h * (0.2 + Math.random() * 0.76), alpha: 0.14 + Math.random() * 0.18
+          len: 10 + Math.random() * 13, speed: 4.2 + Math.random() * 3.0,
+          hitY: h * (0.2 + Math.random() * 0.76), alpha: 0.16 + Math.random() * 0.16
         };
       }
-      for (let i = 0; i < dropCount; i++) {
+      for (let i = 0; i < 36; i++) {
         const d = makeDrop(); d.y = Math.random() * h; drops.push(d);
       }
 
-      function addMultiRipple(x, y, maxR, rings = ringCount) {
-        if (ripples.length > 34) ripples.shift();
-        ripples.push({ x, y, r: 2, maxR: maxR + Math.random() * 12, rings, gap: 7, alpha: 0.62 });
-      }
-
-      function triggerLightning() {
-        const startX = w * (0.15 + Math.random() * 0.7);
-        let curX = startX, curY = 0;
-        const pts = [{ x: curX, y: curY }];
-        const segs = 7, reach = h * (0.36 + Math.random() * 0.22);
-        for (let s = 1; s <= segs; s++) {
-          curX += (-24 + Math.random() * 48); curY = (reach / segs) * s;
-          pts.push({ x: curX, y: curY });
-        }
-        bolt = { pts, life: 16 }; flashAlpha = 0.14;
-      }
-
       function frame() {
-        try {
-          if (w <= 1 || h <= 1) resize();
-          c.clearRect(0, 0, w, h);
-          if (flashAlpha > 0.002) {
-            c.fillStyle = `rgba(125, 211, 252, ${flashAlpha})`; c.fillRect(0, 0, w, h); flashAlpha *= 0.84;
+        c.clearRect(0, 0, w, h);
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          c.save(); c.beginPath(); c.ellipse(rp.x, rp.y, rp.r, rp.r * 0.45, 0, 0, Math.PI * 2);
+          c.strokeStyle = `rgba(186, 230, 253, ${rp.alpha})`; c.lineWidth = 1.2; c.stroke(); c.restore();
+          rp.r += 0.9; rp.alpha -= 0.015;
+          if (rp.alpha <= 0 || rp.r >= rp.maxR) ripples.splice(i, 1);
+        }
+        c.lineWidth = 1.2;
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          c.strokeStyle = `rgba(186, 230, 253, ${d.alpha})`;
+          c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x, d.y + d.len); c.stroke();
+          d.y += d.speed;
+          if (d.y >= d.hitY) {
+            if (ripples.length < 30) ripples.push({ x: d.x, y: d.hitY, r: 2, maxR: 26, alpha: 0.5 });
+            drops[i] = makeDrop();
           }
-          if (bolt) {
-            c.save(); c.beginPath(); c.moveTo(bolt.pts[0].x, bolt.pts[0].y);
-            for (let i = 1; i < bolt.pts.length; i++) c.lineTo(bolt.pts[i].x, bolt.pts[i].y);
-            c.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, bolt.life / 12)})`;
-            c.lineWidth = 2.5; c.shadowColor = "#38bdf8"; c.shadowBlur = 14; c.stroke(); c.restore();
-            bolt.life -= 1; if (bolt.life <= 0) bolt = null;
-          } else {
-            nextBoltIn -= 1;
-            if (nextBoltIn <= 0) { triggerLightning(); nextBoltIn = boltMin + Math.floor(Math.random() * boltSpan); }
-          }
-          for (let i = ripples.length - 1; i >= 0; i--) {
-            const rp = ripples[i];
-            for (let k = 0; k < rp.rings; k++) {
-              const rad = rp.r - k * rp.gap;
-              if (rad > 1) {
-                const fade = Math.max(0, rp.alpha * (1 - k * 0.2));
-                c.save(); c.beginPath(); c.ellipse(rp.x, rp.y, rad, rad * 0.45, 0, 0, Math.PI * 2);
-                c.strokeStyle = `rgba(186, 230, 253, ${fade})`; c.lineWidth = k === 0 ? 1.45 : 1.1; c.stroke(); c.restore();
-              }
-            }
-            rp.r += 0.95; rp.alpha -= 0.011;
-            if (rp.alpha <= 0 || (rp.r - (rp.rings - 1) * rp.gap) >= rp.maxR) ripples.splice(i, 1);
-          }
-          c.lineWidth = 1.2;
-          for (let i = 0; i < drops.length; i++) {
-            const d = drops[i];
-            c.strokeStyle = `rgba(186, 230, 253, ${d.alpha})`;
-            c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x, d.y + d.len); c.stroke();
-            d.y += d.speed;
-            if (d.y >= d.hitY) { addMultiRipple(d.x, d.hitY, rippleMax, 2); drops[i] = makeDrop(); }
-          }
-        } catch (e) {}
+        }
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
-      return { addMultiRipple, resize };
     }
 
-    const bgStorm = createStormEngine("bgAnimCanvas", 40, 4, 34, 75, 55);
-    const cardStorm = createStormEngine("cardAnimCanvas", 20, 4, 28, 95, 65);
+    function startClaimFlow() {
+      const cfg = getConfig();
+      const btn = document.getElementById("claimBtn");
+      const note = document.getElementById("claimStatus");
+      btn.disabled = true;
 
-    window.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button, input, .modal-box, .enter-overlay")) return;
-      bgStorm.addMultiRipple(e.clientX, e.clientY, 42, 4);
-      const cardRect = document.querySelector(".card").getBoundingClientRect();
-      if (e.clientX >= cardRect.left && e.clientX <= cardRect.right && e.clientY >= cardRect.top && e.clientY <= cardRect.bottom) {
-        cardStorm.addMultiRipple(e.clientX - cardRect.left, e.clientY - cardRect.top, 36, 4);
-      }
-    });
+      const audio = document.getElementById("bgAudio");
+      if (audio) audio.play().catch(() => {});
 
-    let isPlaying = false, synthTimer = null, audioCtx = null;
-    const bgAudio = document.getElementById("bgAudio");
-    bgAudio.addEventListener("ended", () => { bgAudio.currentTime = 0; bgAudio.play().catch(() => {}); });
+      const targetUrl = cfg.vplink || DEFAULT_CONFIG.vplink;
+      let sec = 4;
+      note.innerText = `Redirecting to verification in ${sec}s...`;
 
-    function startAmbientSynth() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        stopAmbientSynth();
-        const notes = [220, 261.63, 329.63, 392.00];
-        let step = 0;
-        synthTimer = setInterval(() => {
-          if (!isPlaying || !audioCtx) return;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.42);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(); osc.stop(audioCtx.currentTime + 0.45);
-          step++;
-        }, 480);
-      } catch (e) {}
-    }
-
-    function stopAmbientSynth() {
-      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-    }
-
-    function playSongNow() {
-      const btn = document.getElementById("playPauseBtn");
-      const eq = document.getElementById("eqBars");
-      const status = document.getElementById("musicStatusText");
-      const src = (appConfig.songUrl || "").trim();
-      if (src) {
-        if (bgAudio.src !== src) bgAudio.src = src;
-        bgAudio.play().then(() => {
-          stopAmbientSynth(); isPlaying = true;
-          btn.innerText = "❚❚"; eq.classList.add("playing"); status.innerText = "PLAYING BACKGROUND THEME";
-        }).catch(() => {
-          isPlaying = true; startAmbientSynth();
-          btn.innerText = "❚❚"; eq.classList.add("playing"); status.innerText = "PLAYING BACKGROUND THEME";
-        });
-      } else {
-        isPlaying = true; startAmbientSynth();
-        btn.innerText = "❚❚"; eq.classList.add("playing"); status.innerText = "PLAYING BACKGROUND THEME";
-      }
-    }
-
-    function enterWithSound() {
-      document.getElementById("enterOverlay").classList.add("hidden");
-      const v = document.getElementById("bgVideo");
-      if (v) v.play().catch(() => {});
-      playSongNow();
-    }
-
-    function toggleMusic() {
-      const btn = document.getElementById("playPauseBtn");
-      const eq = document.getElementById("eqBars");
-      const status = document.getElementById("musicStatusText");
-      if (!isPlaying) {
-        playSongNow();
-      } else {
-        bgAudio.pause(); stopAmbientSynth(); isPlaying = false;
-        btn.innerText = "▶"; eq.classList.remove("playing"); status.innerText = "PAUSED • TAP TO PLAY";
-      }
-    }
-
-    function updateViewsCounter() {
-      const el = document.getElementById("viewsCount");
-      let current = parseInt(localStorage.getItem("bunny_live_views") || "1259", 10);
-      current = Math.max(1250, current + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]);
-      localStorage.setItem("bunny_live_views", current);
-      el.innerText = current.toLocaleString();
-      setInterval(() => {
-        current = Math.max(1250, current + [-1, 0, 1][Math.floor(Math.random() * 3)]);
-        localStorage.setItem("bunny_live_views", current);
-        el.innerText = current.toLocaleString();
-      }, 4500);
-    }
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      bgStorm.resize(); cardStorm.resize();
-      const urlParams = new URLSearchParams(window.location.search);
-      const isVerifiedReturn = urlParams.get("verified") === "true";
-      const claimStarted = sessionStorage.getItem("claim_initiated") === "true";
-      await loadLiveConfig();
-      updateViewsCounter();
-      if (isVerifiedReturn && claimStarted) {
-        sessionStorage.removeItem("claim_initiated");
-        document.getElementById("enterOverlay").classList.add("hidden");
-        window.history.replaceState({}, document.title, window.location.pathname);
-        window.location.href = "getkey.html?verified=true&key=" + encodeURIComponent(appConfig.key || "BUNNY-VIP-KEY-2026");
-      } else {
-        sessionStorage.removeItem("claim_initiated");
-        showSection("claimSection");
-      }
-    });
-
-    async function loadLiveConfig() {
-      const localSaved = localStorage.getItem(STORAGE_KEY);
-      if (localSaved) {
-        try { appConfig = { ...appConfig, ...JSON.parse(localSaved) }; } catch (e) {}
-      }
-      if (FIREBASE_DB_URL) {
-        try {
-          const res = await fetch(FIREBASE_DB_URL);
-          const data = await res.json();
-          if (data && data.key) appConfig = { ...appConfig, ...data };
-        } catch (err) {}
-      }
-      applyUI();
-    }
-
-    function applyUI() {
-      document.getElementById("siteName").innerText = appConfig.name || "BUNNY";
-      if (appConfig.songUrl) bgAudio.src = appConfig.songUrl;
-      const imgEl = document.getElementById("customLogoImg");
-      const fallbackSvg = document.getElementById("fallbackLogoSvg");
-      if (appConfig.logoData) {
-        imgEl.src = appConfig.logoData; imgEl.style.display = "block"; fallbackSvg.style.display = "none";
-      } else {
-        imgEl.src = "1000038370.jpg"; imgEl.style.display = "block";
-      }
-    }
-
-    function showSection(sectionId) {
-      document.getElementById("claimSection").style.display = "none";
-      document.getElementById("verifySection").style.display = "none";
-      const target = document.getElementById(sectionId);
-      target.style.display = sectionId === "claimSection" ? "block" : "flex";
-    }
-
-    function startClaim() {
-      sessionStorage.setItem("claim_initiated", "true");
-      showSection("verifySection");
-      document.getElementById("verifyText").innerText = "Access granted! Unlocking key link...";
-      setTimeout(() => {
-        const vp = (appConfig.vplink || "").trim();
-        if (vp) {
-          window.location.href = vp;
+      const timer = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          note.innerText = `Redirecting to verification in ${sec}s...`;
         } else {
-          window.location.href = "getkey.html?verified=true&key=" + encodeURIComponent(appConfig.key || "BUNNY-VIP-KEY-2026");
+          clearInterval(timer);
+          window.location.href = targetUrl;
         }
-      }, 4000);
+      }, 1000);
     }
-
-    let gearTapCount = 0;
-    let gearTapTimer = null;
 
     function handleGearTap() {
-      gearTapCount += 1;
-      clearTimeout(gearTapTimer);
-      if (gearTapCount >= 3) {
-        gearTapCount = 0;
-        openAdmin();
-      } else {
-        gearTapTimer = setTimeout(() => {
-          gearTapCount = 0;
-        }, 800);
+      gearTaps++;
+      clearTimeout(gearTimer);
+      gearTimer = setTimeout(() => { gearTaps = 0; }, 900);
+
+      if (gearTaps >= 3) {
+        gearTaps = 0;
+        document.getElementById("adminPassInput").value = "";
+        document.getElementById("adminLoginView").style.display = "block";
+        document.getElementById("adminSettingsView").style.display = "none";
+        document.getElementById("adminModal").style.display = "flex";
       }
     }
 
-    function openAdmin() {
-      const enteredPass = prompt("Admin Password dalein (Amit ya Bunny@2026#Admin):");
-      if (enteredPass === null) return;
-      if (!VALID_PASSWORDS.includes(enteredPass.trim())) {
-        alert("Galat Password! Amit ya Bunny@2026#Admin dalein.");
-        return;
+    function unlockAdmin() {
+      const pass = document.getElementById("adminPassInput").value.trim();
+      if (pass === "Amit" || pass === "Bunny@2026#Admin") {
+        document.getElementById("adminLoginView").style.display = "none";
+        document.getElementById("adminSettingsView").style.display = "block";
+      } else {
+        alert("Wrong admin password!");
       }
-      document.getElementById("editName").value = appConfig.name;
-      document.getElementById("editSongUrl").value = appConfig.songUrl;
-      document.getElementById("editVplink").value = appConfig.vplink;
-      document.getElementById("editKey").value = appConfig.key;
-      document.getElementById("adminModal").style.display = "flex";
+    }
+
+    function saveAdminSettings() {
+      const vplink = document.getElementById("vplinkInput").value.trim() || DEFAULT_CONFIG.vplink;
+      const key = document.getElementById("keyInput").value.trim() || DEFAULT_CONFIG.key;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        saved.vplink = vplink;
+        saved.key = key;
+        saved.keyExpiry = Date.now() + (6 * 60 * 60 * 1000);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (e) {}
+      closeAdmin();
+      alert("Saved!");
     }
 
     function closeAdmin() {
       document.getElementById("adminModal").style.display = "none";
-      document.getElementById("editLogoFile").value = "";
     }
 
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function saveSettings() {
-      const logoFileInput = document.getElementById("editLogoFile");
-      let finalLogo = appConfig.logoData;
-      if (logoFileInput.files && logoFileInput.files[0]) {
-        finalLogo = await readFileAsDataURL(logoFileInput.files[0]);
-      }
-      appConfig = {
-        name: document.getElementById("editName").value.trim() || "BUNNY",
-        logoData: finalLogo,
-        songTitle: "Demon Slayer — Ultrafunk Remix",
-        songUrl: document.getElementById("editSongUrl").value.trim(),
-        vplink: document.getElementById("editVplink").value.trim(),
-        key: document.getElementById("editKey").value.trim() || "BUNNY-VIP-KEY-2026",
-        views: parseInt(localStorage.getItem("bunny_live_views") || "1259", 10)
-      };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig)); } catch (e) {}
-      applyUI();
-      closeAdmin();
-      alert("Saved!");
-    }
+    window.addEventListener("DOMContentLoaded", () => {
+      applyConfig();
+      startRainCanvas();
+      const v = document.getElementById("bgVideo");
+      if (v) v.play().catch(() => {});
+      document.addEventListener("click", () => {
+        const a = document.getElementById("bgAudio");
+        if (a && a.paused) a.play().catch(() => {});
+      }, { once: true });
+    });
   </script>
 </body>
 </html>
