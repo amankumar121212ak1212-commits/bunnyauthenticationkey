@@ -54,10 +54,8 @@
     .stat-val-green { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #4ade80; }
     .stat-val-gold { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #f0c95c; }
     .stat-val-white { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #f8fafc; }
-    .key-panel { background: rgba(7, 22, 40, 0.65); border: 1px solid rgba(147, 197, 253, 0.16); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
-    .key-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .key-header-text { font-size: 10.5px; letter-spacing: 1.5px; color: #cbd5e1; font-weight: 600; }
-    .timer-badge { font-family: 'Orbitron', sans-serif; font-size: 10px; color: #f0c95c; background: rgba(240, 201, 92, 0.12); border: 1px solid rgba(240, 201, 92, 0.35); padding: 3px 8px; border-radius: 50px; }
+        .key-panel { background: rgba(7, 22, 40, 0.65); border: 1px solid rgba(147, 197, 253, 0.16); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
+    .key-header-text { font-size: 10.5px; letter-spacing: 1.5px; color: #cbd5e1; margin-bottom: 10px; font-weight: 600; }
 
     .loading-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -81,8 +79,10 @@
     .key-box {
       background: rgba(5, 17, 32, 0.68); border: 1px dashed rgba(52, 211, 153, 0.55);
       border-radius: 12px; padding: 12px; text-align: center;
-      font-family: 'Orbitron', sans-serif; font-size: 13px; color: #ffffff; word-break: break-all;
+      font-family: 'Orbitron', sans-serif; font-size: 13px; color: #ffffff;
+      word-break: break-all; cursor: pointer; transition: background 0.15s ease;
     }
+    .key-box:active { background: rgba(16, 185, 129, 0.18); }
 
     .btn-copy {
       width: 100%; padding: 12px; border: none; border-radius: 12px;
@@ -139,10 +139,7 @@
     </div>
 
     <div class="key-panel">
-      <div class="key-header-row">
-        <span class="key-header-text">ACTIVE ACCESS KEY</span>
-        <span class="timer-badge" id="keyTimerText">06:00:00</span>
-      </div>
+      <div class="key-header-text">ACTIVE ACCESS KEY</div>
 
       <div class="loading-box" id="keyLoader">
         <div class="soft-spinner"></div>
@@ -150,7 +147,7 @@
       </div>
 
       <div class="unlocked-area" id="keyReadyArea">
-        <div class="key-box" id="activeKeyDisplay">BUNNY-VIP-KEY-2026</div>
+        <div class="key-box" id="activeKeyDisplay" onclick="copyActiveKey()">BUNNY-VIP-KEY-2026</div>
         <button class="btn-copy" type="button" id="copyKeyBtn" onclick="copyActiveKey()">COPY KEY</button>
       </div>
     </div>
@@ -182,7 +179,6 @@
     const STORAGE_KEY = "super_x_bunny_saved";
     const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
     const FIVE_MIN_MS = 5 * 60 * 1000;
-    let countdownInterval = null;
 
     function startRainCanvas() {
       const cvs = document.getElementById("rainCanvas");
@@ -234,16 +230,7 @@
       requestAnimationFrame(frame);
     }
 
-    function formatHMS(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-      const secs = String(totalSec % 60).padStart(2, "0");
-      return `${hrs}:${mins}:${secs}`;
-    }
-
     function expireAddedKey() {
-      clearInterval(countdownInterval);
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
         saved.key = "";
@@ -251,7 +238,6 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
       } catch (e) {}
 
-      document.getElementById("keyTimerText").innerText = "00:00:00";
       document.getElementById("keyStateText").innerText = "EXPIRED";
       document.getElementById("keyStateText").style.color = "#f87171";
       document.getElementById("activeKeyDisplay").innerText = "NO ACTIVE KEY";
@@ -260,7 +246,7 @@
       copyBtn.innerText = "KEY EXPIRED";
     }
 
-    function setupSixHourKeyTimer() {
+    function setupKeyState() {
       const params = new URLSearchParams(window.location.search);
       const urlKey = (params.get("key") || "").trim();
       let saved = {};
@@ -286,17 +272,9 @@
       document.getElementById("keyStateText").style.color = "#4ade80";
       document.getElementById("copyKeyBtn").disabled = false;
 
-      function tick() {
-        const rem = expiry - Date.now();
-        if (rem <= 0) {
-          expireAddedKey();
-        } else {
-          document.getElementById("keyTimerText").innerText = formatHMS(rem);
-        }
-      }
-      tick();
-      clearInterval(countdownInterval);
-      countdownInterval = setInterval(tick, 1000);
+      setTimeout(() => {
+        expireAddedKey();
+      }, Math.max(0, expiry - Date.now()));
     }
 
     function applySavedBrand() {
@@ -316,7 +294,7 @@
       setTimeout(() => {
         document.getElementById("keyLoader").style.display = "none";
         document.getElementById("keyReadyArea").style.display = "flex";
-        setupSixHourKeyTimer();
+        setupKeyState();
       }, 3000);
 
       setTimeout(() => {
@@ -324,13 +302,51 @@
       }, FIVE_MIN_MS);
     });
 
+    function copyTextFallback(txt, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(onDone).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          onDone();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        onDone();
+      }
+    }
+
     function copyActiveKey() {
       const btn = document.getElementById("copyKeyBtn");
+      const keyBox = document.getElementById("activeKeyDisplay");
       if (btn.disabled) return;
-      const txt = document.getElementById("activeKeyDisplay").innerText;
-      navigator.clipboard.writeText(txt).then(() => {
+      const txt = keyBox.innerText.trim();
+      if (!txt || txt === "NO ACTIVE KEY") return;
+
+      copyTextFallback(txt, () => {
+        const prevText = txt;
         btn.innerText = "COPIED ✓";
-        setTimeout(() => { if (!btn.disabled) btn.innerText = "COPY KEY"; }, 1800);
+        keyBox.innerText = "COPIED ✓";
+        setTimeout(() => {
+          if (!btn.disabled) {
+            btn.innerText = "COPY KEY";
+            keyBox.innerText = prevText;
+          }
+        }, 1600);
       });
     }
   </script>
