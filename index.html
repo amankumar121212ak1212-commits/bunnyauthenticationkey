@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUNNY AUTHENTICATION — Verification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --glass-card: rgba(10, 26, 44, 0.56);
+      --glass-box: rgba(7, 20, 34, 0.68);
+      --border: rgba(255, 255, 255, 0.15);
+      --gold: #f0c95c;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
+
+    body {
+      background: linear-gradient(180deg, #0d2f46 0%, #081e30 55%, #05111d 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 14px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #bgAnimCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      background: var(--glass-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 18px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    #cardAnimCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card > *:not(#cardAnimCanvas) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-ring {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #fce38a, #c8962e, #fce38a);
+      box-shadow: 0 0 20px rgba(240, 201, 92, 0.35);
+      overflow: hidden;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #081523;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 4px;
+      margin-bottom: 18px;
+    }
+
+    .info-box {
+      background: var(--glass-box);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .claim-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .claim-btn:hover { filter: brightness(1.08); }
+
+    .dash-link-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(240, 201, 92, 0.45);
+      background: rgba(240, 201, 92, 0.1);
+      color: var(--gold);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .status-text {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .admin-trigger {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(10, 26, 44, 0.75);
+      color: var(--gold);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 16, 0.82);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: #091b2e;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: left;
+    }
+
+    .modal-box h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #05111d;
+      color: #ffffff;
+      font-size: 12.5px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .btn-save {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      background: #10b981;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      padding: 9px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgAnimCanvas"></canvas>
+  <button class="admin-trigger" onclick="openAdminModal()" title="Admin Settings">⚙️</button>
+
+  <div class="card">
+    <canvas id="cardAnimCanvas"></canvas>
+
+    <div class="avatar-ring">
+      <div class="avatar-inner">B</div>
+    </div>
+
+    <div class="brand-title" id="brandNameText">BUNNY</div>
+    <div class="brand-sub">AUTHENTICATION PORTAL</div>
+
+    <div class="info-box">
+      Verification complete karne ke baad aap seedha <strong>Key Dashboard</strong> par pahunch jayenge jahan aapki access key khul jayegi.
+    </div>
+
+    <button class="claim-btn" onclick="startVerification()">CLAIM KEY NOW</button>
+    <button class="dash-link-btn" onclick="goToDashboard()">OPEN KEY DASHBOARD</button>
+
+    <div class="status-text" id="statusMsg">Step 1: Verification shuru karne ke liye button dabayein.</div>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-box" id="passStepBox">
+      <h3>ADMIN LOGIN</h3>
+      <div class="field">
+        <label>Admin Password</label>
+        <input type="password" id="adminPassInput" placeholder="Password daalein" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+        <button class="btn-save" onclick="checkAdminPass()">Unlock</button>
+      </div>
+    </div>
+
+    <div class="modal-box" id="settingsStepBox" style="display:none;">
+      <h3>KEY & VPLINK SETTINGS</h3>
+      <div class="field">
+        <label>Active Key</label>
+        <input type="text" id="cfgKeyInput" placeholder="BUNNY-VIP-KEY-2026" />
+      </div>
+      <div class="field">
+        <label>VPLink URL (Verification Link)</label>
+        <input type="url" id="cfgVplinkInput" placeholder="https://vplink.in/..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeAdminModal()">Close</button>
+        <button class="btn-save" onclick="saveConfig()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "super_x_bunny_saved";
+    const DEFAULT_CFG = {
+      name: "BUNNY",
+      key: "BUNNY-VIP-KEY-2026",
+      vplink: ""
+    };
+
+    function getCfg() {
+      try {
+        return { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+      } catch (e) {
+        return { ...DEFAULT_CFG };
+      }
+    }
+
+    function applyCfg() {
+      const cfg = getCfg();
+      document.getElementById("brandNameText").innerText = cfg.name || "BUNNY";
+    }
+
+    function goToDashboard() {
+      const cfg = getCfg();
+      const target = "getkey.html?verified=true&key=" + encodeURIComponent(cfg.key);
+      window.location.href = target;
+    }
+
+    function startVerification() {
+      const cfg = getCfg();
+      const statusEl = document.getElementById("statusMsg");
+      if (cfg.vplink && cfg.vplink.trim()) {
+        statusEl.innerText = "VPLink open ho raha hai... Complete hote hi Key Dashboard khulega.";
+        window.location.href = cfg.vplink.trim();
+      } else {
+        statusEl.innerText = "VPLink set nahi hai—seedha Key Dashboard open ho raha hai...";
+        setTimeout(goToDashboard, 700);
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("open");
+      document.getElementById("passStepBox").style.display = "block";
+      document.getElementById("settingsStepBox").style.display = "none";
+      document.getElementById("adminPassInput").value = "";
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function checkAdminPass() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === "bunny123") {
+        const cfg = getCfg();
+        document.getElementById("cfgKeyInput").value = cfg.key;
+        document.getElementById("cfgVplinkInput").value = cfg.vplink;
+        document.getElementById("passStepBox").style.display = "none";
+        document.getElementById("settingsStepBox").style.display = "block";
+      } else {
+        alert("Galat password!");
+      }
+    }
+
+    function saveConfig() {
+      const cfg = getCfg();
+      cfg.key = document.getElementById("cfgKeyInput").value.trim() || DEFAULT_CFG.key;
+      cfg.vplink = document.getElementById("cfgVplinkInput").value.trim();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      applyCfg();
+      closeAdminModal();
+      document.getElementById("statusMsg").innerText = "Settings save ho gayi hain!";
+    }
+
+    function createStormEngine(canvasId, dropCount, ringCount, rippleMax, boltMin, boltSpan) {
+      const cvs = document.getElementById(canvasId);
+      const c = cvs.getContext("2d");
+      let w = 0, h = 0;
+      const drops = [];
+      const ripples = [];
+      let bolt = null;
+      let flashAlpha = 0;
+      let nextBoltIn = 40 + Math.floor(Math.random() * 40);
+
+      function resize() {
+        const rect = cvs.getBoundingClientRect();
+        w = cvs.width = Math.max(1, Math.floor(rect.width));
+        h = cvs.height = Math.max(1, Math.floor(rect.height));
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function makeDrop() {
+        return {
+          x: Math.random() * w,
+          y: -15 - Math.random() * h,
+          len: 10 + Math.random() * 12,
+          speed: 4 + Math.random() * 3,
+          hitY: h * (0.2 + Math.random() * 0.75),
+          alpha: 0.14 + Math.random() * 0.16
+        };
+      }
+
+      for (let i = 0; i < dropCount; i++) {
+        const d = makeDrop();
+        d.y = Math.random() * h;
+        drops.push(d);
+      }
+
+      function addRipple(x, y, maxR, rings = ringCount) {
+        if (ripples.length > 30) ripples.shift();
+        ripples.push({ x, y, r: 2, maxR, rings, gap: 7, alpha: 0.58 });
+      }
+
+      function triggerBolt() {
+        const startX = w * (0.15 + Math.random() * 0.7);
+        let curX = startX, curY = 0;
+        const pts = [{ x: curX, y: curY }];
+        const segs = 6;
+        const reach = h * (0.35 + Math.random() * 0.2);
+        for (let s = 1; s <= segs; s++) {
+          curX += (-22 + Math.random() * 44);
+          curY = (reach / segs) * s;
+          pts.push({ x: curX, y: curY });
+        }
+        bolt = { pts, life: 15 };
+        flashAlpha = 0.12;
+      }
+
+      function frame() {
+        c.clearRect(0, 0, w, h);
+        if (flashAlpha > 0.002) {
+          c.fillStyle = `rgba(186, 230, 253, ${flashAlpha})`;
+          c.fillRect(0, 0, w, h);
+          flashAlpha *= 0.84;
+        }
+        if (bolt) {
+          c.save();
+          c.beginPath();
+          c.moveTo(bolt.pts[0].x, bolt.pts[0].y);
+          for (let i = 1; i < bolt.pts.length; i++) c.lineTo(bolt.pts[i].x, bolt.pts[i].y);
+          c.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, bolt.life / 12)})`;
+          c.lineWidth = 2.2;
+          c.shadowColor = "#38bdf8";
+          c.shadowBlur = 12;
+          c.stroke();
+          c.restore();
+          bolt.life -= 1;
+          if (bolt.life <= 0) bolt = null;
+        } else {
+          nextBoltIn -= 1;
+          if (nextBoltIn <= 0) {
+            triggerBolt();
+            nextBoltIn = boltMin + Math.floor(Math.random() * boltSpan);
+          }
+        }
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          for (let k = 0; k < rp.rings; k++) {
+            const rad = rp.r - k * rp.gap;
+            if (rad > 1) {
+              const fade = Math.max(0, rp.alpha * (1 - k * 0.2));
+              c.save();
+              c.beginPath();
+              c.ellipse(rp.x, rp.y, rad, rad * 0.45, 0, 0, Math.PI * 2);
+              c.strokeStyle = k % 2 === 0
+                ? `rgba(210, 238, 255, ${fade})`
+                : `rgba(240, 201, 92, ${fade * 0.72})`;
+              c.lineWidth = 1.2;
+              c.stroke();
+              c.restore();
+            }
+          }
+          rp.r += 0.9;
+          rp.alpha -= 0.011;
+          if (rp.alpha <= 0 || (rp.r - (rp.rings - 1) * rp.gap) >= rp.maxR) ripples.splice(i, 1);
+        }
+        c.lineWidth = 1.1;
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          c.strokeStyle = `rgba(203, 213, 225, ${d.alpha})`;
+          c.beginPath();
+          c.moveTo(d.x, d.y);
+          c.lineTo(d.x, d.y + d.len);
+          c.stroke();
+          d.y += d.speed;
+          if (d.y >= d.hitY) {
+            addRipple(d.x, d.hitY, rippleMax, 2);
+            drops[i] = makeDrop();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      createStormEngine("bgAnimCanvas", 36, 4, 32, 80, 55);
+      createStormEngine("cardAnimCanvas", 18, 3, 26, 95, 65);
+      applyCfg();
+    });
+  </script>
+</body>
+  </html>
+  
