@@ -20,11 +20,6 @@
       padding: 0;
       box-sizing: border-box;
       font-family: 'Poppins', sans-serif;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
       outline: none;
     }
@@ -194,7 +189,7 @@
 
     .footer { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 11px; color: var(--text-muted); }
     .shield-icon { width: 15px; height: 15px; stroke: var(--gold); fill: none; stroke-width: 2; }
-    .admin-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; opacity: 0.5; margin-left: 3px; }
+    .admin-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; opacity: 0.7; margin-left: 3px; }
     .admin-btn:hover { opacity: 1; color: var(--gold); }
 
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(8px); z-index: 100; align-items: center; justify-content: center; padding: 18px; }
@@ -202,14 +197,14 @@
     .modal-box h2 { font-family: 'Cinzel', serif; font-size: 17px; color: var(--gold); margin-bottom: 14px; text-align: center; letter-spacing: 1px; }
     .input-group { margin-bottom: 11px; text-align: left; }
     .input-group label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; }
-    .input-group input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15); background: #06111c; color: #fff; font-size: 12.5px; outline: none; user-select: text; -webkit-user-select: text; }
+    .input-group input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15); background: #06111c; color: #fff; font-size: 12.5px; outline: none; }
     .input-group input:focus { border-color: var(--gold); }
     .modal-actions { display: flex; gap: 10px; margin-top: 15px; }
     .btn-save { flex: 1; padding: 11px; border: none; border-radius: 10px; background: var(--gold); color: #06111c; font-weight: 700; cursor: pointer; }
     .btn-close { padding: 11px 16px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; background: transparent; color: #fff; cursor: pointer; }
   </style>
 </head>
-<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;">
+<body>
   <canvas id="bgAnimCanvas"></canvas>
 
   <div class="wrapper">
@@ -254,20 +249,20 @@
 
       <div class="music-bar">
         <div class="music-info">
-          <div class="music-title">Demon Slayer — Ultrafunk Remix</div>
-          <div class="music-sub" id="musicStatusText">PLAYING BACKGROUND THEME</div>
+          <div class="music-title" id="musicTitleText">Demon Slayer — Ultrafunk Remix</div>
+          <div class="music-sub" id="musicStatusText">TAP PLAY FOR BACKGROUND THEME</div>
         </div>
         <div class="music-controls">
           <div class="eq-bars" id="eqBars">
             <span></span><span></span><span></span><span></span>
           </div>
-          <button class="play-btn" onclick="toggleMusic()" id="playPauseBtn">▶</button>
+          <button class="play-btn" type="button" onclick="toggleMusic()" id="playPauseBtn">▶</button>
         </div>
       </div>
 
       <div class="action-panel">
         <div id="claimSection">
-          <button class="btn-claim" onclick="startClaim()">CLAIM KEY NOW</button>
+          <button class="btn-claim" type="button" onclick="startClaim()">CLAIM KEY NOW</button>
           <p class="hint-text">Tap to verify &amp; unlock key</p>
         </div>
 
@@ -283,12 +278,12 @@
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
         </svg>
         <span>Protected by <strong style="color: #cbd5e1;">SUPER X BUNNY</strong></span>
-        <button class="admin-btn" onclick="openAdmin()">⚙️</button>
+        <button class="admin-btn" type="button" onclick="openAdmin()">⚙️</button>
       </div>
     </div>
   </div>
 
-  <audio id="bgAudio" src="From Klickpin.com- Pin these 12 Fresh birthday party decor ideas that are trending right now and still timeless enough to save for later for creat.mp4" loop preload="auto"></audio>
+  <audio id="bgAudio" loop preload="none"></audio>
 
   <div class="modal-overlay" id="adminModal">
     <div class="modal-box">
@@ -306,8 +301,8 @@
         <input type="file" id="editLogoFile" accept="image/*" />
       </div>
       <div class="input-group">
-        <label>Song/Video File URL (Optional)</label>
-        <input type="url" id="editSongUrl" placeholder="From Klickpin.com-...mp4" />
+        <label>Song/MP3/MP4 Link (Direct Audio URL)</label>
+        <input type="url" id="editSongUrl" placeholder="https://example.com/song.mp3" />
       </div>
       <div class="input-group">
         <label>VPLink URL</label>
@@ -318,34 +313,29 @@
         <input type="text" id="editKey" placeholder="BUNNY-VIP-2026" />
       </div>
       <div class="modal-actions">
-        <button class="btn-close" onclick="closeAdmin()">Cancel</button>
-        <button class="btn-save" onclick="saveSettings()">Save Live</button>
+        <button class="btn-close" type="button" onclick="closeAdmin()">Cancel</button>
+        <button class="btn-save" type="button" onclick="saveSettings()">Save Live</button>
       </div>
     </div>
   </div>
 
   <script>
-    const FIREBASE_DB_URL = "";
     const ADMIN_SECRET = "bunny123";
     const STORAGE_KEY = "super_x_bunny_saved";
-    const DEFAULT_MEDIA_FILE = "From Klickpin.com- Pin these 12 Fresh birthday party decor ideas that are trending right now and still timeless enough to save for later for creat.mp4";
 
     let appConfig = {
       name: "BUNNY",
       logoData: "",
       songTitle: "Demon Slayer — Ultrafunk Remix",
-      songUrl: DEFAULT_MEDIA_FILE,
+      songUrl: "",
       vplink: "",
       key: "BUNNY-VIP-KEY-2026",
       views: 1259
     };
 
-    document.addEventListener("selectstart", (e) => {
-      if (e.target.tagName !== "INPUT") e.preventDefault();
-    });
-
     function createStormEngine(canvasId, dropCount, ringCount, rippleMax, boltMin, boltSpan) {
       const cvs = document.getElementById(canvasId);
+      if (!cvs || !cvs.getContext) return { addMultiRipple: () => {}, resize: () => {} };
       const c = cvs.getContext("2d");
       let w = 0, h = 0;
       const drops = [];
@@ -356,8 +346,8 @@
 
       function resize() {
         const rect = cvs.getBoundingClientRect();
-        w = cvs.width = Math.max(1, Math.floor(rect.width));
-        h = cvs.height = Math.max(1, Math.floor(rect.height));
+        w = cvs.width = Math.max(1, Math.floor(rect.width || window.innerWidth || 360));
+        h = cvs.height = Math.max(1, Math.floor(rect.height || window.innerHeight || 640));
       }
       window.addEventListener("resize", resize);
       resize();
@@ -369,7 +359,7 @@
           len: 10 + Math.random() * 13,
           speed: 4.2 + Math.random() * 3.2,
           hitY: h * (0.2 + Math.random() * 0.76),
-          alpha: 0.14 + Math.random() * 0.18
+          alpha: 0.16 + Math.random() * 0.2
         };
       }
 
@@ -388,7 +378,7 @@
           maxR: maxR + Math.random() * 12,
           rings,
           gap: 7,
-          alpha: 0.62
+          alpha: 0.65
         });
       }
 
@@ -409,81 +399,83 @@
       }
 
       function frame() {
-        c.clearRect(0, 0, w, h);
+        try {
+          if (w <= 1 || h <= 1) resize();
+          c.clearRect(0, 0, w, h);
 
-        if (flashAlpha > 0.002) {
-          c.fillStyle = `rgba(186, 230, 253, ${flashAlpha})`;
-          c.fillRect(0, 0, w, h);
-          flashAlpha *= 0.84;
-        }
-
-        if (bolt) {
-          c.save();
-          c.beginPath();
-          c.moveTo(bolt.pts[0].x, bolt.pts[0].y);
-          for (let i = 1; i < bolt.pts.length; i++) {
-            c.lineTo(bolt.pts[i].x, bolt.pts[i].y);
+          if (flashAlpha > 0.002) {
+            c.fillStyle = `rgba(186, 230, 253, ${flashAlpha})`;
+            c.fillRect(0, 0, w, h);
+            flashAlpha *= 0.84;
           }
-          c.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, bolt.life / 12)})`;
-          c.lineWidth = 2.5;
-          c.shadowColor = "#38bdf8";
-          c.shadowBlur = 14;
-          c.stroke();
-          c.restore();
 
-          bolt.life -= 1;
-          if (bolt.life <= 0) bolt = null;
-        } else {
-          nextBoltIn -= 1;
-          if (nextBoltIn <= 0) {
-            triggerLightning();
-            nextBoltIn = boltMin + Math.floor(Math.random() * boltSpan);
-          }
-        }
+          if (bolt) {
+            c.save();
+            c.beginPath();
+            c.moveTo(bolt.pts[0].x, bolt.pts[0].y);
+            for (let i = 1; i < bolt.pts.length; i++) {
+              c.lineTo(bolt.pts[i].x, bolt.pts[i].y);
+            }
+            c.strokeStyle = `rgba(224, 242, 254, ${Math.min(1, bolt.life / 12)})`;
+            c.lineWidth = 2.5;
+            c.shadowColor = "#38bdf8";
+            c.shadowBlur = 14;
+            c.stroke();
+            c.restore();
 
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          for (let k = 0; k < rp.rings; k++) {
-            const rad = rp.r - k * rp.gap;
-            if (rad > 1) {
-              const fade = Math.max(0, rp.alpha * (1 - k * 0.2));
-              c.save();
-              c.beginPath();
-              c.ellipse(rp.x, rp.y, rad, rad * 0.45, 0, 0, Math.PI * 2);
-              c.strokeStyle = k % 2 === 0
-                ? `rgba(210, 238, 255, ${fade})`
-                : `rgba(240, 201, 92, ${fade * 0.72})`;
-              c.lineWidth = k === 0 ? 1.45 : 1.1;
-              c.stroke();
-              c.restore();
+            bolt.life -= 1;
+            if (bolt.life <= 0) bolt = null;
+          } else {
+            nextBoltIn -= 1;
+            if (nextBoltIn <= 0) {
+              triggerLightning();
+              nextBoltIn = boltMin + Math.floor(Math.random() * boltSpan);
             }
           }
-          rp.r += 0.95;
-          rp.alpha -= 0.011;
-          if (rp.alpha <= 0 || (rp.r - (rp.rings - 1) * rp.gap) >= rp.maxR) {
-            ripples.splice(i, 1);
-          }
-        }
 
-        c.lineWidth = 1.2;
-        for (let i = 0; i < drops.length; i++) {
-          const d = drops[i];
-          c.strokeStyle = `rgba(203, 213, 225, ${d.alpha})`;
-          c.beginPath();
-          c.moveTo(d.x, d.y);
-          c.lineTo(d.x, d.y + d.len);
-          c.stroke();
-          d.y += d.speed;
-          if (d.y >= d.hitY) {
-            addMultiRipple(d.x, d.hitY, rippleMax, 2);
-            drops[i] = makeDrop();
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            const rp = ripples[i];
+            for (let k = 0; k < rp.rings; k++) {
+              const rad = rp.r - k * rp.gap;
+              if (rad > 1) {
+                const fade = Math.max(0, rp.alpha * (1 - k * 0.2));
+                c.save();
+                c.beginPath();
+                c.ellipse(rp.x, rp.y, rad, rad * 0.45, 0, 0, Math.PI * 2);
+                c.strokeStyle = k % 2 === 0
+                  ? `rgba(210, 238, 255, ${fade})`
+                  : `rgba(240, 201, 92, ${fade * 0.72})`;
+                c.lineWidth = k === 0 ? 1.45 : 1.1;
+                c.stroke();
+                c.restore();
+              }
+            }
+            rp.r += 0.95;
+            rp.alpha -= 0.011;
+            if (rp.alpha <= 0 || (rp.r - (rp.rings - 1) * rp.gap) >= rp.maxR) {
+              ripples.splice(i, 1);
+            }
           }
-        }
 
+          c.lineWidth = 1.2;
+          for (let i = 0; i < drops.length; i++) {
+            const d = drops[i];
+            c.strokeStyle = `rgba(203, 213, 225, ${d.alpha})`;
+            c.beginPath();
+            c.moveTo(d.x, d.y);
+            c.lineTo(d.x, d.y + d.len);
+            c.stroke();
+            d.y += d.speed;
+            if (d.y >= d.hitY) {
+              addMultiRipple(d.x, d.hitY, rippleMax, 2);
+              drops[i] = makeDrop();
+            }
+          }
+        } catch (e) {}
         requestAnimationFrame(frame);
       }
 
-      frame();
+      requestAnimationFrame(frame);
       return { addMultiRipple, resize };
     }
 
@@ -491,8 +483,21 @@
     const cardStorm = createStormEngine("cardAnimCanvas", 20, 4, 28, 95, 65);
 
     window.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button, input, .modal-box")) return;
-      bgStorm.addMultiRipple(e.clientX, e.clientY, 42, 4);
-      const cardRect = document.querySelector(".card").getBoundingClientRect();
-      if (e.clientX >= cardRect.left && e.clientX <= cardRect.right && e.clientY >= cardRect.top && e.clientY <= cardRect.bottom) {
-      
+      try {
+        bgStorm.addMultiRipple(e.clientX, e.clientY, 42, 4);
+        const cardEl = document.querySelector(".card");
+        if (cardEl) {
+          const r = cardEl.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+            cardStorm.addMultiRipple(e.clientX - r.left, e.clientY - r.top, 36, 4);
+          }
+        }
+      } catch (err) {}
+    });
+
+    let isPlaying = false;
+    const bgAudio = document.getElementById("bgAudio");
+
+    function toggleMusic() {
+      const btn = document.getElementById("playPauseBtn");
+      const eq = document.g
