@@ -3,15 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUNNY — KEY DASHBOARD</title>
+  <title>BUNNY — AUTHENTICATION</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Orbitron:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      -webkit-user-select: none; -moz-user-select: none;
+      -ms-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+    }
 
     body {
       background: radial-gradient(circle at top, #123b63 0%, #09213a 55%, #051221 100%);
       color: #f8fafc; min-height: 100vh; display: flex;
-      align-items: center; justify-content: center; padding: 20px 14px; position: relative; overflow-x: hidden;
+      align-items: center; justify-content: center; padding: 20px 14px;
+      position: relative; overflow-x: hidden;
     }
 
     #bgVideo {
@@ -19,8 +28,13 @@
       object-fit: cover; z-index: 0; pointer-events: none; opacity: 0.36;
     }
 
+    #rainCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: 1; pointer-events: none;
+    }
+
     .dash-card {
-      position: relative; z-index: 1; width: 100%; max-width: 400px;
+      position: relative; z-index: 2; width: 100%; max-width: 400px;
       background: rgba(10, 28, 52, 0.56); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(147, 197, 253, 0.24); border-radius: 26px; padding: 24px 18px 22px;
       box-shadow: 0 24px 58px rgba(0, 0, 0, 0.5);
@@ -29,7 +43,7 @@
     .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
     .user-left { display: flex; align-items: center; gap: 12px; }
     .avatar-ring { width: 62px; height: 62px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, #fce38a, #c8962e, #fce38a); overflow: hidden; flex-shrink: 0; }
-    .avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top center; display: block; }
+    .avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top center; display: block; pointer-events: none; }
     .brand-title { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; letter-spacing: 2.5px; color: #ffffff; }
     .brand-sub { font-size: 10.5px; letter-spacing: 2px; color: #94a3b8; text-transform: uppercase; margin-top: 2px; }
     .verified-pill { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); color: #4ade80; padding: 6px 11px; border-radius: 50px; font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
@@ -37,11 +51,13 @@
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     .stat-box { background: rgba(7, 22, 40, 0.65); border: 1px solid rgba(147, 197, 253, 0.16); border-radius: 14px; padding: 11px 6px; text-align: center; }
     .stat-label { font-size: 9px; letter-spacing: 1.2px; color: #94a3b8; margin-bottom: 4px; }
-    .stat-val-green { font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; color: #4ade80; }
-    .stat-val-gold { font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; color: #f0c95c; }
-    .stat-val-white { font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; color: #f8fafc; }
+    .stat-val-green { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #4ade80; }
+    .stat-val-gold { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #f0c95c; }
+    .stat-val-white { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #f8fafc; }
     .key-panel { background: rgba(7, 22, 40, 0.65); border: 1px solid rgba(147, 197, 253, 0.16); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
-    .key-header-text { font-size: 10.5px; letter-spacing: 1.5px; color: #cbd5e1; margin-bottom: 10px; font-weight: 600; }
+    .key-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .key-header-text { font-size: 10.5px; letter-spacing: 1.5px; color: #cbd5e1; font-weight: 600; }
+    .timer-badge { font-family: 'Orbitron', sans-serif; font-size: 10px; color: #f0c95c; background: rgba(240, 201, 92, 0.12); border: 1px solid rgba(240, 201, 92, 0.35); padding: 3px 8px; border-radius: 50px; }
 
     .loading-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -73,6 +89,7 @@
       background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
       font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1.3px; cursor: pointer;
     }
+    .btn-copy:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .info-panel { background: rgba(7, 22, 40, 0.62); border: 1px solid rgba(147, 197, 253, 0.14); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; font-size: 11.5px; }
     .info-row { display: flex; justify-content: space-between; padding: 5px 0; color: #cbd5e1; }
@@ -83,14 +100,14 @@
       font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; margin-bottom: 12px;
     }
 
-    .footer-bar { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #94a3b8; padding-top: 2px; }
-    .admin-btn { background: rgba(15, 42, 74, 0.55); border: 1px solid rgba(147, 197, 253, 0.25); color: #e2e8f0; border-radius: 8px; padding: 4px 9px; font-size: 12px; cursor: pointer; }
+    .footer-bar { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #94a3b8; padding-top: 2px; }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onselectstart="return false;">
   <video id="bgVideo" autoplay loop muted playsinline>
     <source src="bg_video.mp4" type="video/mp4" />
   </video>
+  <canvas id="rainCanvas"></canvas>
 
   <div class="dash-card">
     <div class="top-row">
@@ -100,7 +117,7 @@
         </div>
         <div>
           <div class="brand-title" id="dashBrand">BUNNY</div>
-          <div class="brand-sub">KEY DASHBOARD</div>
+          <div class="brand-sub">AUTHENTICATION</div>
         </div>
       </div>
       <div class="verified-pill">✓ VERIFIED</div>
@@ -109,11 +126,11 @@
     <div class="stats-grid">
       <div class="stat-box">
         <div class="stat-label">KEY STATE</div>
-        <div class="stat-val-green">UNLOCKED</div>
+        <div class="stat-val-green" id="keyStateText">UNLOCKED</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">VALIDITY</div>
-        <div class="stat-val-gold">24 HOURS</div>
+        <div class="stat-val-gold">6 HOURS</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">SHIELD</div>
@@ -122,7 +139,10 @@
     </div>
 
     <div class="key-panel">
-      <div class="key-header-text">ACTIVE ACCESS KEY</div>
+      <div class="key-header-row">
+        <span class="key-header-text">ACTIVE ACCESS KEY</span>
+        <span class="timer-badge" id="keyTimerText">06:00:00</span>
+      </div>
 
       <div class="loading-box" id="keyLoader">
         <div class="soft-spinner"></div>
@@ -156,24 +176,127 @@
 
     <div class="footer-bar">
       <span>Protected by <strong style="color:#cbd5e1;">SUPER X BUNNY</strong></span>
-      <button class="admin-btn" type="button" onclick="tripleTapAdmin()">⚙️</button>
     </div>
   </div>
     <script>
-    const ADMIN_PASS = "Amit";
     const STORAGE_KEY = "super_x_bunny_saved";
-    let adminTapCount = 0;
-    let adminTapTimer = null;
+    const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+    const FIVE_MIN_MS = 5 * 60 * 1000;
+    let countdownInterval = null;
 
-    function getKeyFromUrlOrStorage() {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = (params.get("key") || "").trim();
-      if (fromUrl) return fromUrl;
+    function startRainCanvas() {
+      const cvs = document.getElementById("rainCanvas");
+      if (!cvs || !cvs.getContext) return;
+      const c = cvs.getContext("2d");
+      let w = 0, h = 0;
+      const drops = [], ripples = [];
+
+      function resize() {
+        w = cvs.width = window.innerWidth || 360;
+        h = cvs.height = window.innerHeight || 640;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function makeDrop() {
+        return {
+          x: Math.random() * w, y: -15 - Math.random() * h,
+          len: 10 + Math.random() * 13, speed: 4.2 + Math.random() * 3.0,
+          hitY: h * (0.2 + Math.random() * 0.76), alpha: 0.16 + Math.random() * 0.16
+        };
+      }
+      for (let i = 0; i < 36; i++) {
+        const d = makeDrop(); d.y = Math.random() * h; drops.push(d);
+      }
+
+      function frame() {
+        c.clearRect(0, 0, w, h);
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          c.save(); c.beginPath(); c.ellipse(rp.x, rp.y, rp.r, rp.r * 0.45, 0, 0, Math.PI * 2);
+          c.strokeStyle = `rgba(186, 230, 253, ${rp.alpha})`; c.lineWidth = 1.2; c.stroke(); c.restore();
+          rp.r += 0.9; rp.alpha -= 0.015;
+          if (rp.alpha <= 0 || rp.r >= rp.maxR) ripples.splice(i, 1);
+        }
+        c.lineWidth = 1.2;
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          c.strokeStyle = `rgba(186, 230, 253, ${d.alpha})`;
+          c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x, d.y + d.len); c.stroke();
+          d.y += d.speed;
+          if (d.y >= d.hitY) {
+            if (ripples.length < 30) ripples.push({ x: d.x, y: d.hitY, r: 2, maxR: 26, alpha: 0.5 });
+            drops[i] = makeDrop();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function formatHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function expireAddedKey() {
+      clearInterval(countdownInterval);
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (saved && saved.key) return String(saved.key).trim();
+        saved.key = "";
+        saved.keyExpiry = 0;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
       } catch (e) {}
-      return "BUNNY-VIP-KEY-2026";
+
+      document.getElementById("keyTimerText").innerText = "00:00:00";
+      document.getElementById("keyStateText").innerText = "EXPIRED";
+      document.getElementById("keyStateText").style.color = "#f87171";
+      document.getElementById("activeKeyDisplay").innerText = "NO ACTIVE KEY";
+      const copyBtn = document.getElementById("copyKeyBtn");
+      copyBtn.disabled = true;
+      copyBtn.innerText = "KEY EXPIRED";
+    }
+
+    function setupSixHourKeyTimer() {
+      const params = new URLSearchParams(window.location.search);
+      const urlKey = (params.get("key") || "").trim();
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+
+      let activeKey = urlKey || (saved.key || "").trim();
+      let expiry = Number(saved.keyExpiry || 0);
+
+      if (activeKey && (!expiry || expiry <= Date.now())) {
+        expiry = Date.now() + SIX_HOURS_MS;
+        saved.key = activeKey;
+        saved.keyExpiry = expiry;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+      }
+
+      if (!activeKey || !expiry || Date.now() >= expiry) {
+        expireAddedKey();
+        return;
+      }
+
+      document.getElementById("activeKeyDisplay").innerText = activeKey;
+      document.getElementById("keyStateText").innerText = "UNLOCKED";
+      document.getElementById("keyStateText").style.color = "#4ade80";
+      document.getElementById("copyKeyBtn").disabled = false;
+
+      function tick() {
+        const rem = expiry - Date.now();
+        if (rem <= 0) {
+          expireAddedKey();
+        } else {
+          document.getElementById("keyTimerText").innerText = formatHMS(rem);
+        }
+      }
+      tick();
+      clearInterval(countdownInterval);
+      countdownInterval = setInterval(tick, 1000);
     }
 
     function applySavedBrand() {
@@ -185,48 +308,30 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      startRainCanvas();
       applySavedBrand();
       const v = document.getElementById("bgVideo");
       if (v) v.play().catch(() => {});
-      document.getElementById("activeKeyDisplay").innerText = getKeyFromUrlOrStorage();
 
       setTimeout(() => {
         document.getElementById("keyLoader").style.display = "none";
         document.getElementById("keyReadyArea").style.display = "flex";
+        setupSixHourKeyTimer();
       }, 3000);
+
+      setTimeout(() => {
+        window.location.replace("index.html");
+      }, FIVE_MIN_MS);
     });
 
     function copyActiveKey() {
+      const btn = document.getElementById("copyKeyBtn");
+      if (btn.disabled) return;
       const txt = document.getElementById("activeKeyDisplay").innerText;
       navigator.clipboard.writeText(txt).then(() => {
-        const btn = document.getElementById("copyKeyBtn");
         btn.innerText = "COPIED ✓";
-        setTimeout(() => { btn.innerText = "COPY KEY"; }, 1800);
+        setTimeout(() => { if (!btn.disabled) btn.innerText = "COPY KEY"; }, 1800);
       });
-    }
-
-    function tripleTapAdmin() {
-      adminTapCount += 1;
-      clearTimeout(adminTapTimer);
-      if (adminTapCount >= 3) {
-        adminTapCount = 0;
-        const pass = prompt("Admin Password dalein:");
-        if (pass === null) return;
-        if (pass !== ADMIN_PASS) { alert("Galat Password!"); return; }
-        const nextKey = prompt("Naya Active Key dalein:", document.getElementById("activeKeyDisplay").innerText);
-        if (nextKey && nextKey.trim()) {
-          const cleanKey = nextKey.trim();
-          document.getElementById("activeKeyDisplay").innerText = cleanKey;
-          try {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-            saved.key = cleanKey;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-          } catch (e) {}
-          alert("Key update ho gayi!");
-        }
-      } else {
-        adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 900);
-      }
     }
   </script>
 </body>
