@@ -380,6 +380,7 @@
 
   <script>
     const VPLINK_URL = "https://vplink.in/ZF4n";
+    const ACCESS_KEY = "ROLEX-X-MODS-DH1JG";
     let claimTriggered = false;
 
     function updateMusicUI(isPlaying) {
@@ -424,6 +425,10 @@
     function claimAndRedirect() {
       if (claimTriggered) return;
       claimTriggered = true;
+
+      try {
+        localStorage.setItem("bunny_access_key", ACCESS_KEY);
+      } catch (e) {}
 
       const a = document.getElementById("bgAudio");
       if (a && a.paused) {
