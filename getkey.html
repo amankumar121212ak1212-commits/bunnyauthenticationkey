@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUNNY — AUTHENTICATION</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUNNY AUTHENTICATION</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Orbitron:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     * {
@@ -16,11 +16,11 @@
       outline: none;
     }
 
-    body {
+    html, body {
+      width: 100%; min-height: 100%;
+      overflow-x: hidden; overflow-y: auto;
       background: radial-gradient(circle at top, #123b63 0%, #09213a 55%, #051221 100%);
-      color: #f8fafc; min-height: 100vh; display: flex;
-      align-items: center; justify-content: center; padding: 20px 14px;
-      position: relative; overflow-x: hidden;
+      color: #f8fafc;
     }
 
     #bgVideo {
@@ -33,156 +33,415 @@
       z-index: 1; pointer-events: none;
     }
 
-    .dash-card {
-      position: relative; z-index: 2; width: 100%; max-width: 400px;
-      background: rgba(10, 28, 52, 0.56); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(147, 197, 253, 0.24); border-radius: 26px; padding: 24px 18px 22px;
+    .screen {
+      position: relative; z-index: 2;
+      width: 100%; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 16px 14px 24px;
+      gap: 12px;
+    }
+
+    .views-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(8, 24, 45, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 1px;
+      color: #e2e8f0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .views-eye {
+      color: #38bdf8; font-size: 13px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .auth-card {
+      width: 100%; max-width: 390px;
+      background: rgba(10, 28, 52, 0.58);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(147, 197, 253, 0.24);
+      border-radius: 26px;
+      padding: 24px 18px 18px;
       box-shadow: 0 24px 58px rgba(0, 0, 0, 0.5);
+      text-align: center;
     }
 
-    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
-    .user-left { display: flex; align-items: center; gap: 12px; }
-    .avatar-ring { width: 62px; height: 62px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, #fce38a, #c8962e, #fce38a); overflow: hidden; flex-shrink: 0; }
-    .avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top center; display: block; pointer-events: none; }
-    .brand-title { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; letter-spacing: 2.5px; color: #ffffff; }
-    .brand-sub { font-size: 10.5px; letter-spacing: 2px; color: #94a3b8; text-transform: uppercase; margin-top: 2px; }
-    .verified-pill { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); color: #4ade80; padding: 6px 11px; border-radius: 50px; font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
-    .locked-pill { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.5); color: #f87171; }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-    .stat-box { background: rgba(7, 22, 40, 0.65); border: 1px solid rgba(147, 197, 253, 0.16); border-radius: 14px; padding: 11px 6px; text-align: center; }
-    .stat-label { font-size: 9px; letter-spacing: 1.2px; color: #94a3b8; margin-bottom: 4px; }
-    .stat-val-green { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #4ade80; }
-    .stat-val-gold { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #f0c95c; }
-    .stat-val-white { font-family: 'Orbitron', sans-serif; font-size: 10.5px; font-weight: 700; color: #f8fafc; }
-
-    .key-panel { background: rgba(7, 22, 40, 0.65); border: 1px solid rgba(147, 197, 253, 0.16); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
-    .key-header-text { font-size: 10.5px; letter-spacing: 1.5px; color: #cbd5e1; margin-bottom: 10px; font-weight: 600; }
-
-    .loading-box {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 10px; padding: 16px 10px; border-radius: 12px;
-      border: 1px dashed rgba(125, 211, 252, 0.35); background: rgba(5, 17, 32, 0.52);
+    .logo-wrap {
+      width: 82px; height: 82px; margin: 0 auto 14px;
+      border-radius: 50%; padding: 3px;
+      background: linear-gradient(135deg, #fce38a, #c8962e, #fce38a);
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
     }
 
-    .soft-spinner {
-      width: 28px; height: 28px;
-      border: 2.5px solid rgba(125, 211, 252, 0.22);
-      border-top-color: #7dd3fc; border-radius: 50%;
-      animation: spin3s 0.9s linear infinite;
+    .logo-wrap img {
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; object-position: top center;
+      display: block; pointer-events: none;
     }
 
-    @keyframes spin3s { to { transform: rotate(360deg); } }
-    .loading-label { font-size: 11.5px; color: #bae6fd; }
-    .unlocked-area { display: none; flex-direction: column; gap: 10px; }
-
-    .key-box {
-      background: rgba(5, 17, 32, 0.68); border: 1px dashed rgba(52, 211, 153, 0.55);
-      border-radius: 12px; padding: 12px; text-align: center;
-      font-family: 'Orbitron', sans-serif; font-size: 12.5px; color: #ffffff;
-      word-break: break-all; cursor: pointer;
+    .brand-name {
+      font-family: 'Cinzel', serif; font-size: 23px; font-weight: 700;
+      letter-spacing: 3px; color: #ffffff;
     }
-    .key-box:active { background: rgba(16, 185, 129, 0.18); }
 
-    .btn-copy {
-      width: 100%; padding: 12px; border: none; border-radius: 12px;
+    .brand-sub {
+      font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600;
+      letter-spacing: 2.6px; color: #e2e8f0;
+      text-transform: uppercase; margin-top: 4px;
+    }
+
+    .brand-tag {
+      font-size: 10px; letter-spacing: 2px; color: #94a3b8;
+      text-transform: uppercase; margin-top: 8px; margin-bottom: 16px;
+    }
+
+    .badges-wrap {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 8px; margin-bottom: 16px;
+    }
+
+    .sec-badge {
+      background: rgba(7, 22, 40, 0.68);
+      border: 1px solid rgba(147, 197, 253, 0.16);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9.5px; font-weight: 700; letter-spacing: 0.9px;
+      color: #cbd5e1;
+    }
+
+    .music-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px;
+      background: rgba(7, 22, 40, 0.72);
+      border: 1px solid rgba(147, 197, 253, 0.16);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .music-info { min-width: 0; flex: 1; }
+
+    .music-title {
+      font-size: 12px; font-weight: 600; font-style: normal;
+      color: #f8fafc;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .music-sub {
+      font-size: 9.5px; letter-spacing: 1.2px; color: #94a3b8;
+      text-transform: uppercase; margin-top: 2px;
+    }
+
+    .music-controls {
+      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+
+    .eq-bars {
+      display: flex; align-items: flex-end; gap: 2.5px; height: 15px;
+    }
+
+    .eq-bars span {
+      width: 3px; border-radius: 3px; background: #38bdf8;
+      transition: height 0.2s ease;
+    }
+
+    .eq-bars span:nth-child(1) { height: 7px; }
+    .eq-bars span:nth-child(2) { height: 14px; }
+    .eq-bars span:nth-child(3) { height: 10px; }
+
+    .eq-bars.paused span { height: 4px; opacity: 0.5; }
+
+    .music-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(15, 38, 68, 0.85);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      color: #f8fafc; font-size: 11px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+
+    .claim-box {
+      background: rgba(7, 22, 40, 0.65);
+      border: 1px solid rgba(147, 197, 253, 0.15);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .btn-claim {
+      width: 100%; padding: 14px; border: none; border-radius: 13px;
       background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
-      font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1.3px; cursor: pointer;
-    }
-    .btn-copy:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .info-panel { background: rgba(7, 22, 40, 0.62); border: 1px solid rgba(147, 197, 253, 0.14); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; font-size: 11.5px; }
-    .info-row { display: flex; justify-content: space-between; padding: 5px 0; color: #cbd5e1; }
-
-    .bottom-verify-banner {
-      background: rgba(6, 54, 44, 0.72); border: 1px solid rgba(52, 211, 153, 0.48);
-      color: #4ade80; border-radius: 14px; padding: 12px; text-align: center;
-      font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.9px; margin-bottom: 12px;
+      font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+      cursor: pointer; box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
     }
 
-    .footer-bar { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #94a3b8; padding-top: 2px; }
+    .claim-hint {
+      margin-top: 8px; font-size: 11px; font-style: normal; color: #94a3b8;
+    }
+
+    .clearance-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .grant-msg-box {
+      background: rgba(6, 54, 44, 0.38);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: #34d399;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .clearance-card {
+      background: rgba(6, 54, 44, 0.48);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+    }
+
+    .clearance-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: #34d399;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .clearance-check {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #34d399;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .clearance-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #86efac;
+      letter-spacing: 0.4px;
+    }
+
+    .bottom-bar {
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid rgba(147, 197, 253, 0.14);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: #94a3b8;
+    }
+
+    .shield-label {
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    .enter-overlay {
+      position: fixed; inset: 0; z-index: 20;
+      background: rgba(7, 22, 42, 0.28);
+      backdrop-filter: blur(2.5px); -webkit-backdrop-filter: blur(2.5px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .play-ring {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 1.5px solid rgba(125, 211, 252, 0.72);
+      background: rgba(10, 28, 52, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      color: #e0f2fe; font-size: 20px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+    }
+
+    .enter-title {
+      font-family: 'Cinzel', serif;
+      font-size: 24px; font-weight: 600; letter-spacing: 1px;
+      color: #f8fafc;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .enter-sound {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10.5px; letter-spacing: 2.5px;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
   </style>
 </head>
 <body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onselectstart="return false;">
   <video id="bgVideo" autoplay loop muted playsinline>
     <source src="bg_video.mp4" type="video/mp4" />
   </video>
+  <audio id="bgAudio" loop preload="auto">
+    <source src="song.mp4" type="audio/mp4" />
+  </audio>
   <canvas id="rainCanvas"></canvas>
 
-  <div class="dash-card">
-    <div class="top-row">
-      <div class="user-left">
-        <div class="avatar-ring">
-          <img id="dashLogo" src="logo.jpg" alt="BUNNY" onerror="this.style.display='none';" />
+  <div class="enter-overlay" id="enterOverlay" onclick="enterSite()">
+    <div class="play-ring">▷</div>
+    <div class="enter-title">Click to Enter</div>
+    <div class="enter-sound">SOUND ON</div>
+  </div>
+
+  <div class="screen">
+    <div class="views-pill">
+      <span class="views-eye" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </span>
+      <span id="viewsCount">1,262</span>
+      <span>VIEWS</span>
+    </div>
+
+    <div class="auth-card">
+      <div class="logo-wrap">
+        <img id="mainLogo" src="logo.jpg" alt="BUNNY" onerror="this.style.display='none';" />
+      </div>
+      <div class="brand-name">BUNNY</div>
+      <div class="brand-sub">AUTHENTICATION</div>
+      <div class="brand-tag">SECURE KEY ACCESS &amp; VERIFICATION</div>
+
+      <div class="badges-wrap">
+        <span class="sec-badge">HWID LOCK</span>
+        <span class="sec-badge">ANTI-BOT</span>
+        <span class="sec-badge">AES-256</span>
+        <span class="sec-badge">ZERO-TRUST</span>
+        <span class="sec-badge">FAST EDGE</span>
+      </div>
+
+      <div class="music-bar">
+        <div class="music-info">
+          <div class="music-title">Demon Slayer – Ultrafunk Re...</div>
+          <div class="music-sub" id="trackSub">PLAYING BACKGROUND THEME</div>
         </div>
-        <div>
-          <div class="brand-title" id="dashBrand">BUNNY</div>
-          <div class="brand-sub">AUTHENTICATION</div>
+        <div class="music-controls">
+          <div class="eq-bars paused" id="eqBars">
+            <span></span><span></span><span></span>
+          </div>
+          <button class="music-btn" type="button" id="musicToggleBtn" onclick="toggleMusic()">❚❚</button>
         </div>
       </div>
-      <div class="verified-pill" id="topBadge">✓ VERIFIED</div>
-    </div>
 
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-label">KEY STATE</div>
-        <div class="stat-val-green" id="keyStateText">UNLOCKED</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">VALIDITY</div>
-        <div class="stat-val-gold">6 HOURS</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">SHIELD</div>
-        <div class="stat-val-white">ACTIVE</div>
-      </div>
-    </div>
+      <div class="claim-box">
+        <div id="claimActionArea">
+          <button class="btn-claim" type="button" id="claimBtn" onclick="claimAndRedirect()">CLAIM KEY NOW</button>
+          <div class="claim-hint">Tap to verify &amp; unlock key</div>
+        </div>
 
-    <div class="key-panel">
-      <div class="key-header-text">ACTIVE ACCESS KEY</div>
-
-      <div class="loading-box" id="keyLoader">
-        <div class="soft-spinner"></div>
-        <div class="loading-label">Verifying &amp; loading your key...</div>
+        <div class="clearance-wrap" id="clearanceArea">
+          <div class="grant-msg-box">
+            <span>&gt;</span>
+            <span>Access granted! Unlocking key link...</span>
+          </div>
+          <div class="clearance-card">
+            <div class="clearance-title">
+              <span class="clearance-check">✓</span>
+              <span>CLEARANCE GRANTED</span>
+            </div>
+            <div class="clearance-sub">Redirecting to destination...</div>
+          </div>
+        </div>
       </div>
 
-      <div class="unlocked-area" id="keyReadyArea">
-        <div class="key-box" id="activeKeyDisplay" onclick="copyActiveKey()">ROLEX-X-MODS-6HOURS</div>
-        <button class="btn-copy" type="button" id="copyKeyBtn" onclick="copyActiveKey()">COPY KEY</button>
+      <div class="bottom-bar">
+        <span class="shield-label">
+          <span>⬡</span>
+          <span>Protected by <strong style="color:#e2e8f0;">SUPER X BUNNY</strong></span>
+        </span>
       </div>
-    </div>
-
-    <div class="info-panel">
-      <div class="info-row">
-        <span>Verification Flow</span>
-        <strong id="flowStatusText" style="color:#4ade80;">Completed ✓</strong>
-      </div>
-      <div class="info-row">
-        <span>Security Layer</span>
-        <strong style="color:#f8fafc;">HWID + Anti-Bot + AES-256</strong>
-      </div>
-      <div class="info-row">
-        <span>System</span>
-        <strong style="color:#f8fafc;">BUNNY AUTHENTICATION</strong>
-      </div>
-    </div>
-
-    <div class="bottom-verify-banner" id="bottomVerifyBanner">
-      ✓ VERIFIED SUCCESSFULLY
-    </div>
-
-    <div class="footer-bar">
-      <span>Protected by <strong style="color:#cbd5e1;">SUPER X BUNNY</strong></span>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "super_x_bunny_saved";
-    const REQUIRED_STEP = "bunny2026ok";
-    const DEFAULT_KEY = "ROLEX-X-MODS-6HOURS";
-    const DEFAULT_LOGO = "logo.jpg";
-    const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
-    const FIVE_MIN_MS = 5 * 60 * 1000;
+    const VPLINK_URL = "https://vplink.in/ZF4n";
+    const ACCESS_KEY = "ROLEX-X-MODS-DH1JG";
+    let claimTriggered = false;
+
+    function updateMusicUI(isPlaying) {
+      const btn = document.getElementById("musicToggleBtn");
+      const eq = document.getElementById("eqBars");
+      const sub = document.getElementById("trackSub");
+      if (isPlaying) {
+        btn.innerText = "❚❚";
+        eq.classList.remove("paused");
+        sub.innerText = "PLAYING BACKGROUND THEME";
+      } else {
+        btn.innerText = "▶";
+        eq.classList.add("paused");
+        sub.innerText = "PAUSED BACKGROUND THEME";
+      }
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById("bgAudio");
+      if (!audio) return;
+      if (audio.paused) {
+        audio.play().then(() => updateMusicUI(true)).catch(() => updateMusicUI(false));
+      } else {
+        audio.pause();
+        updateMusicUI(false);
+      }
+    }
+
+    function enterSite() {
+      const overlay = document.getElementById("enterOverlay");
+      if (overlay) overlay.style.display = "none";
+
+      const v = document.getElementById("bgVideo");
+      if (v) v.play().catch(() => {});
+
+      const a = document.getElementById("bgAudio");
+      if (a) {
+        a.play().then(() => updateMusicUI(true)).catch(() => updateMusicUI(false));
+      }
+    }
+
+    function claimAndRedirect() {
+      if (claimTriggered) return;
+      claimTriggered = true;
+
+      try {
+        localStorage.setItem("bunny_access_key", ACCESS_KEY);
+      } catch (e) {}
+
+      const a = document.getElementById("bgAudio");
+      if (a && a.paused) {
+        a.play().then(() => updateMusicUI(true)).catch(() => {});
+      }
+
+      document.getElementById("claimActionArea").style.display = "none";
+      document.getElementById("clearanceArea").style.display = "flex";
+
+      setTimeout(() => {
+        window.location.href = VPLINK_URL;
+      }, 650);
+    }
 
     function startRainCanvas() {
       const cvs = document.getElementById("rainCanvas");
@@ -234,154 +493,12 @@
       requestAnimationFrame(frame);
     }
 
-    function applyBrand() {
-      document.getElementById("dashLogo").src = DEFAULT_LOGO;
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (saved && saved.name) document.getElementById("dashBrand").innerText = saved.name;
-      } catch (e) {}
-    }
-
-    function lockDirectAccess() {
-      const badge = document.getElementById("topBadge");
-      badge.innerText = "✕ LOCKED";
-      badge.classList.add("locked-pill");
-
-      document.getElementById("keyStateText").innerText = "LOCKED";
-      document.getElementById("keyStateText").style.color = "#f87171";
-      document.getElementById("activeKeyDisplay").innerText = "COMPLETE VPLINK FIRST";
-
-      const btn = document.getElementById("copyKeyBtn");
-      btn.disabled = true;
-      btn.innerText = "KEY LOCKED";
-
-      document.getElementById("flowStatusText").innerText = "Pending ✕";
-      document.getElementById("flowStatusText").style.color = "#f87171";
-
-      const banner = document.getElementById("bottomVerifyBanner");
-      banner.innerText = "✕ VPLINK VERIFICATION REQUIRED";
-      banner.style.color = "#f87171";
-      banner.style.borderColor = "rgba(248, 113, 113, 0.5)";
-      banner.style.background = "rgba(69, 10, 10, 0.65)";
-    }
-
-    function expireAddedKey() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        saved.key = "";
-        saved.keyExpiry = 0;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      } catch (e) {}
-
-      document.getElementById("keyStateText").innerText = "EXPIRED";
-      document.getElementById("keyStateText").style.color = "#f87171";
-      document.getElementById("activeKeyDisplay").innerText = "NO ACTIVE KEY";
-      const btn = document.getElementById("copyKeyBtn");
-      btn.disabled = true;
-      btn.innerText = "KEY EXPIRED";
-    }
-
-    function setupKeyState() {
-      const params = new URLSearchParams(window.location.search);
-      const step = (params.get("step") || "").trim();
-
-      if (step !== REQUIRED_STEP) {
-        lockDirectAccess();
-        return;
-      }
-
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
-
-      let activeKey = (saved.key || DEFAULT_KEY).trim();
-      let expiry = Number(saved.keyExpiry || 0);
-
-      if (!expiry || expiry <= Date.now()) {
-        expiry = Date.now() + SIX_HOURS_MS;
-        saved.key = activeKey;
-        saved.keyExpiry = expiry;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
-      }
-
-      if (!activeKey || Date.now() >= expiry) {
-        expireAddedKey();
-        return;
-      }
-
-      document.getElementById("activeKeyDisplay").innerText = activeKey;
-      document.getElementById("keyStateText").innerText = "UNLOCKED";
-      document.getElementById("keyStateText").style.color = "#4ade80";
-      document.getElementById("copyKeyBtn").disabled = false;
-
-      setTimeout(() => {
-        expireAddedKey();
-      }, Math.max(0, expiry - Date.now()));
-    }
-
     window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("viewsCount").innerText = "1,262";
       startRainCanvas();
-      applyBrand();
       const v = document.getElementById("bgVideo");
       if (v) v.play().catch(() => {});
-
-      setTimeout(() => {
-        document.getElementById("keyLoader").style.display = "none";
-        document.getElementById("keyReadyArea").style.display = "flex";
-        setupKeyState();
-      }, 3000);
-
-      setTimeout(() => {
-        window.location.replace("index.html");
-      }, FIVE_MIN_MS);
     });
-
-    function copyTextFallback(txt, onDone) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(onDone).catch(() => {
-          const ta = document.createElement("textarea");
-          ta.value = txt;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          try { document.execCommand("copy"); } catch (e) {}
-          document.body.removeChild(ta);
-          onDone();
-        });
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = txt;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        document.body.removeChild(ta);
-        onDone();
-      }
-    }
-
-    function copyActiveKey() {
-      const btn = document.getElementById("copyKeyBtn");
-      const keyBox = document.getElementById("activeKeyDisplay");
-      if (btn.disabled) return;
-      const txt = keyBox.innerText.trim();
-      if (!txt || txt === "NO ACTIVE KEY" || txt === "COMPLETE VPLINK FIRST") return;
-
-      copyTextFallback(txt, () => {
-        const prevText = txt;
-        btn.innerText = "COPIED ✓";
-        keyBox.innerText = "COPIED ✓";
-        setTimeout(() => {
-          if (!btn.disabled) {
-            btn.innerText = "COPY KEY";
-            keyBox.innerText = prevText;
-          }
-        }, 1600);
-      });
-    }
   </script>
 </body>
 </html>
