@@ -116,7 +116,7 @@
     <div id="unlockedSection" style="display:none;">
       <div class="key-box">
         <div class="key-label">YOUR ACCESS KEY</div>
-        <div class="key-value" id="finalKeyText">ROLEX-X-MODS-DH1JG</div>
+        <div class="key-value" id="finalKeyText">12345678</div>
       </div>
 
       <button class="btn-copy" type="button" id="copyBtn" onclick="copyKey()">COPY KEY</button>
@@ -133,20 +133,17 @@
   </div>
 
   <script>
-    const ACTIVE_KEY = "ROLEX-X-MODS-DH1JG";
+    const ACTIVE_KEY = "12345678";
 
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const isVerified = params.get("verified") === "true" && params.get("step") === "bunny2026ok";
 
-      let savedKey = ACTIVE_KEY;
-      try {
-        const stored = localStorage.getItem("bunny_access_key");
-        if (stored && stored.trim()) savedKey = stored.trim();
-      } catch (e) {}
-
       if (isVerified) {
-        document.getElementById("finalKeyText").innerText = savedKey;
+        try {
+          localStorage.setItem("bunny_access_key", ACTIVE_KEY);
+        } catch (e) {}
+        document.getElementById("finalKeyText").innerText = ACTIVE_KEY;
         document.getElementById("unlockedSection").style.display = "block";
         document.getElementById("dashStatus").innerText = "VERIFICATION VERIFIED";
       } else {
