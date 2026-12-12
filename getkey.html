@@ -211,7 +211,7 @@
       <div id="unlockedSection" style="display:none;">
         <div class="key-box">
           <div class="key-label">YOUR ACCESS KEY</div>
-          <div class="key-value" id="finalKeyText">BUNNY-MODS</div>
+          <div class="key-value" id="finalKeyText">12345678</div>
         </div>
 
         <button class="btn-copy" type="button" id="copyBtn" onclick="copyKey()">COPY KEY</button>
@@ -229,7 +229,7 @@
   </div>
 
   <script>
-    const ACTIVE_KEY = "BUNNY-MODS";
+    const ACTIVE_KEY = "12345678";
 
     function enterGetkey() {
       const overlay = document.getElementById("enterOverlay");
@@ -266,7 +266,7 @@
       const btnEl = document.getElementById("copyBtn");
 
       const done = () => {
-        statusEl.innerText = "Key BUNNY-MODS copy ho gayi!";
+        statusEl.innerText = "Key 12345678 copy ho gayi!";
         if (btnEl) btnEl.innerText = "COPIED ✓";
         setTimeout(() => {
           if (btnEl) btnEl.innerText = "COPY KEY";
@@ -287,7 +287,7 @@
       temp.select();
       try {
         document.execCommand("copy");
-        statusEl.innerText = "Key BUNNY-MODS copy ho gayi!";
+        statusEl.innerText = "Key 12345678 copy ho gayi!";
       } catch (e) {
         statusEl.innerText = "Key ko manually copy kar lo.";
       }
@@ -296,3 +296,4 @@
   </script>
 </body>
 </html>
+
