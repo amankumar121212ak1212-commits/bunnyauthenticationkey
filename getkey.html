@@ -211,7 +211,7 @@
       <div id="unlockedSection" style="display:none;">
         <div class="key-box">
           <div class="key-label">YOUR ACCESS KEY</div>
-          <div class="key-value" id="finalKeyText">LOADING...</div>
+          <div class="key-value" id="finalKeyText">BUNNY-MODS</div>
         </div>
 
         <button class="btn-copy" type="button" id="copyBtn" onclick="copyKey()">COPY KEY</button>
@@ -229,19 +229,7 @@
   </div>
 
   <script>
-    let activeKey = "12345678";
-
-    async function fetchLatestKey() {
-      try {
-        const res = await fetch("key.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) return activeKey;
-        const data = await res.json();
-        if (data && typeof data.key === "string" && data.key.trim()) {
-          activeKey = data.key.trim();
-        }
-      } catch (e) {}
-      return activeKey;
-    }
+    const ACTIVE_KEY = "BUNNY-MODS";
 
     function enterGetkey() {
       const overlay = document.getElementById("enterOverlay");
@@ -255,18 +243,17 @@
       }
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
+    window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const isVerified = params.get("verified") === "true" && params.get("step") === "bunny2026ok";
 
       if (isVerified) {
+        try {
+          localStorage.setItem("bunny_access_key", ACTIVE_KEY);
+        } catch (e) {}
+        document.getElementById("finalKeyText").innerText = ACTIVE_KEY;
         document.getElementById("unlockedSection").style.display = "block";
         document.getElementById("dashStatus").innerText = "VERIFICATION VERIFIED";
-        const latest = await fetchLatestKey();
-        try {
-          localStorage.setItem("bunny_access_key", latest);
-        } catch (e) {}
-        document.getElementById("finalKeyText").innerText = latest;
       } else {
         document.getElementById("lockedSection").style.display = "block";
         document.getElementById("dashStatus").innerText = "VERIFICATION REQUIRED";
@@ -279,7 +266,7 @@
       const btnEl = document.getElementById("copyBtn");
 
       const done = () => {
-        statusEl.innerText = "Key " + keyVal + " copy ho gayi!";
+        statusEl.innerText = "Key BUNNY-MODS copy ho gayi!";
         if (btnEl) btnEl.innerText = "COPIED ✓";
         setTimeout(() => {
           if (btnEl) btnEl.innerText = "COPY KEY";
@@ -300,7 +287,7 @@
       temp.select();
       try {
         document.execCommand("copy");
-        statusEl.innerText = "Key " + text + " copy ho gayi!";
+        statusEl.innerText = "Key BUNNY-MODS copy ho gayi!";
       } catch (e) {
         statusEl.innerText = "Key ko manually copy kar lo.";
       }
